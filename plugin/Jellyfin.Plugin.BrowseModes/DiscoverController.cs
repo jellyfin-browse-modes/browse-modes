@@ -810,6 +810,151 @@ public class DiscoverController : ControllerBase
     }
 
     /// <summary>
+    /// Gets high-precision "More Like This" recommendations (both movies and TV shows) for an item.
+    /// </summary>
+    /// <remarks>
+    /// Blends TMDb viewer recommendations, TMDb similar titles, and TMDb keywords (when a TMDb
+    /// API key is configured) with full-library cross-type scoring across genres, cleaned tags,
+    /// studios, and format-bucket mismatch guards. Episodes and seasons anchor on their parent
+    /// series.
+    /// </remarks>
+    /// <param name="itemId">The anchor item id (movie, series, season, or episode).</param>
+    /// <param name="userId">Optional. Filter by user id, and attach user data.</param>
+    /// <param name="fields">Optional. Comma delimited list of fields to return.</param>
+    /// <param name="limit">Optional. Maximum number of items to return (default 36).</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <response code="200">Similar movies and shows returned.</response>
+    /// <response code="404">Anchor item not found.</response>
+    /// <returns>Ranked similar library items.</returns>
+    [HttpGet("Similar/{itemId:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<QueryResult<BaseItemDto>>> GetSimilar(
+        [FromRoute] Guid itemId,
+        [FromQuery] Guid? userId,
+        [FromQuery] string? fields,
+        [FromQuery] int limit = 36,
+        CancellationToken cancellationToken = default)
+    {
+        var rawItem = _libraryManager.GetItemById(itemId);
+        if (rawItem is null)
+        {
+            return NotFound();
+        }
+
+        // Episodes and seasons anchor on their parent series so recommendations match the show.
+        var anchor = rawItem switch
+        {
+            MediaBrowser.Controller.Entities.TV.Episode ep when ep.Series is not null => (BaseItem)ep.Series,
+            MediaBrowser.Controller.Entities.TV.Season season when season.Series is not null => (BaseItem)season.Series,
+            _ => rawItem
+        };
+
+        var anchorIsSeries = anchor.GetBaseItemKind() == BaseItemKind.Series;
+        var tmdbSignals = TmdbSimilarSignals.Empty;
+        if (anchor.TryGetProviderId(MetadataProviders.Tmdb, out var anchorTmdbRaw)
+            && int.TryParse(anchorTmdbRaw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var anchorTmdbId))
+        {
+            tmdbSignals = await _discoverClient
+                .GetSimilarSignalsAsync(anchorTmdbId, anchorIsSeries, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        var effectiveUserId = ResolveUserId(userId);
+        var user = effectiveUserId.IsEmpty()
+            ? null
+            : _userManager.GetUserById(effectiveUserId);
+
+        var requestedFields = ParseFields(fields);
+        var dtoOptions = new DtoOptions { Fields = requestedFields };
+        var queryDtoOptions = new DtoOptions
+        {
+            Fields = requestedFields
+                .Concat([ItemFields.ProviderIds, ItemFields.Genres, ItemFields.Tags, ItemFields.Studios])
+                .Distinct()
+                .ToArray()
+        };
+
+        var libraryItems = _libraryManager.GetItemList(new InternalItemsQuery(user)
+        {
+            IncludeItemTypes = [BaseItemKind.Movie, BaseItemKind.Series],
+            Recursive = true,
+            DtoOptions = queryDtoOptions
+        });
+
+        var anchorTags = SimilarScorer.CleanTags(anchor.Tags);
+        foreach (var kw in tmdbSignals.Keywords)
+        {
+            anchorTags.Add(kw);
+        }
+
+        var profile = new SimilarProfile
+        {
+            AnchorId = anchor.Id,
+            IsSeries = anchorIsSeries,
+            Genres = new HashSet<string>(anchor.Genres ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase),
+            Tags = anchorTags,
+            Studios = new HashSet<string>(anchor.Studios ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase),
+            Year = anchor.ProductionYear
+        };
+
+        var byId = new Dictionary<Guid, BaseItem>(libraryItems.Count);
+        var candidates = new List<SimilarCandidate>(libraryItems.Count);
+
+        foreach (var item in libraryItems)
+        {
+            if (item.Id == anchor.Id)
+            {
+                continue;
+            }
+
+            byId[item.Id] = item;
+            var candidateIsSeries = item.GetBaseItemKind() == BaseItemKind.Series;
+
+            int? recRank = null;
+            int? simRank = null;
+            if (candidateIsSeries == anchorIsSeries
+                && item.TryGetProviderId(MetadataProviders.Tmdb, out var tmdbId))
+            {
+                if (tmdbSignals.RecommendationRanks.TryGetValue(tmdbId, out var r))
+                {
+                    recRank = r;
+                }
+
+                if (tmdbSignals.SimilarRanks.TryGetValue(tmdbId, out var s))
+                {
+                    simRank = s;
+                }
+            }
+
+            candidates.Add(new SimilarCandidate
+            {
+                Id = item.Id,
+                Title = item.Name ?? string.Empty,
+                IsSeries = candidateIsSeries,
+                Genres = new HashSet<string>(item.Genres ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase),
+                Tags = SimilarScorer.CleanTags(item.Tags),
+                Studios = new HashSet<string>(item.Studios ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase),
+                Year = item.ProductionYear,
+                CommunityRating = item.CommunityRating,
+                TmdbRecommendationRank = recRank,
+                TmdbSimilarRank = simRank
+            });
+        }
+
+        var clampedLimit = Math.Clamp(limit, 1, 100);
+        var rankedIds = SimilarScorer.Rank(profile, candidates, clampedLimit);
+        var rankedItems = new BaseItem[rankedIds.Count];
+        for (var i = 0; i < rankedIds.Count; i++)
+        {
+            rankedItems[i] = byId[rankedIds[i]];
+        }
+
+        var dtos = _dtoService.GetBaseItemDtos(rankedItems, dtoOptions, user);
+        return Ok(new QueryResult<BaseItemDto>(dtos));
+    }
+
+    /// <summary>
     /// Builds studio name → count by enumerating items and reading their studio metadata.
     /// </summary>
     /// <remarks>

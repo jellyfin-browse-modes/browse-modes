@@ -3,6 +3,17 @@
 Versions cover the project as a whole — plugin, web client and Android TV client are released
 together under one number, even when only one of them changed. Each entry says which parts moved.
 
+## 12.4.1 — More Like This recommendations & updated browse-mode icons
+
+**Plugin** and **web client**. Android TV is unchanged.
+
+- **Plugin**: added `GET /Discover/Similar/{itemId}` blending TMDb viewer recommendations,
+  TMDb similar titles, and TMDb keywords with full-library cross-type scoring (weighted Jaccard
+  genre overlap, boilerplate tag filtering, format-bucket mismatch guards, and a minimum
+  relevance floor). Episodes and seasons anchor on their parent series.
+- **Web client**: updated all 67 browse-mode SVG icons to match Jellyfinx's redrawn, richer,
+  de-blurred icon set.
+
 ## 12.4.0 — Jellyfin 12.4 support
 
 **Plugin** rebuilt against Jellyfin 12.4 (EF Core 10.0.14). **Web client** rebased onto

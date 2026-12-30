@@ -890,4 +890,150 @@ public sealed class TmdbDiscoverClient : IDisposable
 
         return titles;
     }
+
+    /// <summary>
+    /// Fetches and caches TMDb recommendations, similar titles, and thematic keywords for a movie
+    /// or TV series. Returns <see cref="TmdbSimilarSignals.Empty"/> when no API key is configured.
+    /// </summary>
+    /// <param name="tmdbId">The anchor title's TMDb id.</param>
+    /// <param name="isSeries">True for a TV series, false for a movie.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The TMDb similarity signals for the anchor item.</returns>
+    public async Task<TmdbSimilarSignals> GetSimilarSignalsAsync(
+        int tmdbId,
+        bool isSeries,
+        CancellationToken cancellationToken)
+    {
+        if (!HasApiKey || tmdbId <= 0)
+        {
+            return TmdbSimilarSignals.Empty;
+        }
+
+        var cacheKey = $"similar-{(isSeries ? "tv" : "movie")}-{tmdbId.ToString(CultureInfo.InvariantCulture)}";
+        if (_memoryCache.TryGetValue(cacheKey, out TmdbSimilarSignals? cached) && cached is not null)
+        {
+            return cached;
+        }
+
+        Task<IReadOnlyList<int>> recPage1;
+        Task<IReadOnlyList<int>> recPage2;
+        Task<IReadOnlyList<int>> simPage1;
+        Task<IReadOnlyList<int>> simPage2;
+        Task<IReadOnlyList<string>> keywordsTask;
+
+        if (isSeries)
+        {
+            recPage1 = SafeFetchIdsAsync(
+                async () => (await TmDbClient.GetTvShowRecommendationsAsync(tmdbId, 1, cancellationToken).ConfigureAwait(false))?.Results?.Select(r => r.Id),
+                cancellationToken);
+            recPage2 = SafeFetchIdsAsync(
+                async () => (await TmDbClient.GetTvShowRecommendationsAsync(tmdbId, 2, cancellationToken).ConfigureAwait(false))?.Results?.Select(r => r.Id),
+                cancellationToken);
+            simPage1 = SafeFetchIdsAsync(
+                async () => (await TmDbClient.GetTvShowSimilarAsync(tmdbId, 1, cancellationToken).ConfigureAwait(false))?.Results?.Select(r => r.Id),
+                cancellationToken);
+            simPage2 = SafeFetchIdsAsync(
+                async () => (await TmDbClient.GetTvShowSimilarAsync(tmdbId, 2, cancellationToken).ConfigureAwait(false))?.Results?.Select(r => r.Id),
+                cancellationToken);
+            keywordsTask = SafeFetchKeywordsAsync(
+                async () => (await TmDbClient.GetTvShowKeywordsAsync(tmdbId, cancellationToken).ConfigureAwait(false))?.Results?.Select(k => k.Name),
+                cancellationToken);
+        }
+        else
+        {
+            recPage1 = SafeFetchIdsAsync(
+                async () => (await TmDbClient.GetMovieRecommendationsAsync(tmdbId, 1, cancellationToken).ConfigureAwait(false))?.Results?.Select(r => r.Id),
+                cancellationToken);
+            recPage2 = SafeFetchIdsAsync(
+                async () => (await TmDbClient.GetMovieRecommendationsAsync(tmdbId, 2, cancellationToken).ConfigureAwait(false))?.Results?.Select(r => r.Id),
+                cancellationToken);
+            simPage1 = SafeFetchIdsAsync(
+                async () => (await TmDbClient.GetMovieSimilarAsync(tmdbId, 1, cancellationToken).ConfigureAwait(false))?.Results?.Select(r => r.Id),
+                cancellationToken);
+            simPage2 = SafeFetchIdsAsync(
+                async () => (await TmDbClient.GetMovieSimilarAsync(tmdbId, 2, cancellationToken).ConfigureAwait(false))?.Results?.Select(r => r.Id),
+                cancellationToken);
+            keywordsTask = SafeFetchKeywordsAsync(
+                async () => (await TmDbClient.GetMovieKeywordsAsync(tmdbId, cancellationToken).ConfigureAwait(false))?.Keywords?.Select(k => k.Name),
+                cancellationToken);
+        }
+
+        await Task.WhenAll(recPage1, recPage2, simPage1, simPage2, keywordsTask).ConfigureAwait(false);
+
+        var recRanks = BuildRankMap(recPage1.Result, recPage2.Result);
+        var simRanks = BuildRankMap(simPage1.Result, simPage2.Result);
+        var keywords = SimilarScorer.CleanTags(keywordsTask.Result);
+
+        var signals = new TmdbSimilarSignals
+        {
+            RecommendationRanks = recRanks,
+            SimilarRanks = simRanks,
+            Keywords = keywords
+        };
+
+        if (recRanks.Count > 0 || simRanks.Count > 0 || keywords.Count > 0)
+        {
+            _memoryCache.Set(cacheKey, signals, TimeSpan.FromHours(CacheDurationHours));
+        }
+
+        return signals;
+    }
+
+    private static Dictionary<string, int> BuildRankMap(
+        IReadOnlyList<int> page1,
+        IReadOnlyList<int> page2)
+    {
+        var ranks = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var rank = 0;
+        foreach (var id in page1.Concat(page2))
+        {
+            var key = id.ToString(CultureInfo.InvariantCulture);
+            if (ranks.TryAdd(key, rank))
+            {
+                rank++;
+            }
+        }
+
+        return ranks;
+    }
+
+    private static async Task<IReadOnlyList<int>> SafeFetchIdsAsync(
+        Func<Task<IEnumerable<int>?>> fetch,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var ids = await fetch().ConfigureAwait(false);
+            return ids is null ? Array.Empty<int>() : ids.ToArray();
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch
+        {
+            return Array.Empty<int>();
+        }
+    }
+
+    private static async Task<IReadOnlyList<string>> SafeFetchKeywordsAsync(
+        Func<Task<IEnumerable<string?>?>> fetch,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var names = await fetch().ConfigureAwait(false);
+            return names is null
+                ? Array.Empty<string>()
+                : names.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n!).ToArray();
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch
+        {
+            return Array.Empty<string>();
+        }
+    }
 }
