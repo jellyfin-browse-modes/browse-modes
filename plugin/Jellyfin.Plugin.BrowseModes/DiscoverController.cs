@@ -277,11 +277,13 @@ public class DiscoverController : ControllerBase
     {
         var lists = _sourceListStore.GetAllLists();
         var result = lists
-            .Where(list => !PluginConfiguration.IsRetiredSourceKey(list.Source))
+            .Where(list => !PluginConfiguration.IsRetiredSourceKey(list.Source)
+                && IsSupportedSource(list.Source, list.Kind))
             .Select(list => new SourceListSummaryDto
             {
                 Source = list.Source,
                 Kind = list.Kind == SourceListKind.Trending ? "trending" : "toprated",
+                MediaKind = list.Source.EndsWith("-shows", StringComparison.OrdinalIgnoreCase) ? "shows" : "movie",
                 Title = list.Title,
                 LastRefreshedUtc = list.LastRefreshedUtc,
                 Items = list.Items

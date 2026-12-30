@@ -132,20 +132,55 @@ public sealed class TmdbDiscoverClient : IDisposable
     /// </summary>
     /// <param name="title">The title to search for.</param>
     /// <param name="year">The release year, used to disambiguate, when known.</param>
+    /// <param name="isSeries">Whether the title is a TV series rather than a movie.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The absolute poster URL, or null.</returns>
-    public async Task<string?> FindPosterUrlAsync(string title, int? year, CancellationToken cancellationToken)
+    public async Task<string?> FindPosterUrlAsync(string title, int? year, bool isSeries, CancellationToken cancellationToken)
     {
         if (!HasApiKey || string.IsNullOrWhiteSpace(title))
         {
             return null;
         }
 
-        return await SearchForPosterAsync(title, year, cancellationToken).ConfigureAwait(false);
+        return await SearchForPosterAsync(title, year, isSeries, cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<string?> SearchForPosterAsync(string title, int? year, CancellationToken cancellationToken)
+    private async Task<string?> SearchForPosterAsync(string title, int? year, bool isSeries, CancellationToken cancellationToken)
     {
+        var normalizedTitle = NormalizeTitle(title);
+        if (isSeries)
+        {
+            var showResults = await TmDbClient.SearchTvShowAsync(
+                    title,
+                    0,
+                    false,
+                    year ?? 0,
+                    cancellationToken)
+                .ConfigureAwait(false);
+
+            var showCandidates = showResults?.Results?
+                .Where(r => !string.IsNullOrWhiteSpace(r.PosterPath)
+                    && NormalizeTitle(r.Name) == normalizedTitle)
+                .ToList();
+            if (showCandidates is null || showCandidates.Count == 0)
+            {
+                return null;
+            }
+
+            if (year.HasValue)
+            {
+                var yearMatches = showCandidates
+                    .Where(r => r.FirstAirDate?.Year >= year.Value - 1 && r.FirstAirDate?.Year <= year.Value + 1)
+                    .ToList();
+                if (yearMatches.Count > 0)
+                {
+                    showCandidates = yearMatches;
+                }
+            }
+
+            return BuildPosterUrl(showCandidates[0].PosterPath);
+        }
+
         var results = await TmDbClient.SearchMovieAsync(
                 title,
                 0,
@@ -156,7 +191,6 @@ public sealed class TmdbDiscoverClient : IDisposable
                 cancellationToken)
             .ConfigureAwait(false);
 
-        var normalizedTitle = NormalizeTitle(title);
         var candidates = results?.Results?
             .Where(r => !string.IsNullOrWhiteSpace(r.PosterPath)
                 && NormalizeTitle(r.Title) == normalizedTitle)
@@ -241,20 +275,21 @@ public sealed class TmdbDiscoverClient : IDisposable
     }
 
     /// <summary>
-    /// Finds a movie's release year and poster path by its IMDb title id.
+    /// Finds a title's release year and poster path by its IMDb title id.
     /// </summary>
     /// <param name="ttId">The IMDb title id, e.g. "tt0111161".</param>
+    /// <param name="isSeries">Whether the title is a TV series rather than a movie.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The release year and poster path, or null when there is no API key, no match, or
     /// no release date on the match.</returns>
-    public async Task<(int Year, string? PosterPath)?> FindByImdbIdAsync(string ttId, CancellationToken cancellationToken)
+    public async Task<(int Year, string? PosterPath)?> FindByImdbIdAsync(string ttId, bool isSeries, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(ttId))
         {
             return null;
         }
 
-        var cacheKey = $"imdb-{ttId}";
+        var cacheKey = $"imdb-{(isSeries ? "tv" : "movie")}-{ttId}";
         if (_memoryCache.TryGetValue(cacheKey, out var cachedObject) && cachedObject is ValueTuple<int, string?> cached)
         {
             return cached;
@@ -267,14 +302,27 @@ public sealed class TmdbDiscoverClient : IDisposable
 
         var container = await TmDbClient.FindAsync(FindExternalSource.Imdb, ttId, cancellationToken)
             .ConfigureAwait(false);
-        var movie = container?.MovieResults?.FirstOrDefault();
-        var releaseDate = movie?.ReleaseDate;
-        if (releaseDate is null)
+        int? year;
+        string? posterPath;
+        if (isSeries)
+        {
+            var show = container?.TvResults?.FirstOrDefault();
+            year = show?.FirstAirDate?.Year;
+            posterPath = show?.PosterPath;
+        }
+        else
+        {
+            var movie = container?.MovieResults?.FirstOrDefault();
+            year = movie?.ReleaseDate?.Year;
+            posterPath = movie?.PosterPath;
+        }
+
+        if (year is null)
         {
             return null;
         }
 
-        var result = (releaseDate.Value.Year, movie?.PosterPath);
+        var result = (year.Value, posterPath);
         _memoryCache.Set(cacheKey, result, TimeSpan.FromHours(CacheDurationHours));
         return result;
     }

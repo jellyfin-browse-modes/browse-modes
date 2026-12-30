@@ -109,6 +109,11 @@ public sealed class SourceListSummaryDto
     public string Kind { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets the media kind this list carries, "shows" for series lists and "movie" otherwise.
+    /// </summary>
+    public string MediaKind { get; set; } = "movie";
+
+    /// <summary>
     /// Gets or sets the display name, e.g. "IMDb Top 250".
     /// </summary>
     public string Title { get; set; } = string.Empty;

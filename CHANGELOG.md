@@ -3,6 +3,16 @@
 Versions cover the project as a whole — plugin, web client and Android TV client are released
 together under one number, even when only one of them changed. Each entry says which parts moved.
 
+## 12.4.3 — IMDb & Rotten Tomatoes TV Shows sources
+
+**Plugin** and **web client**.
+
+- **Plugin**: added `imdb-shows` (IMDb Popular / Top 250 Shows) and `rottentomatoes-shows`
+  (Rotten Tomatoes Popular / Critic & Audience Top Shows via JSON-LD), added `MediaKind` to
+  `/Discover/SourceLists`, filtered `/Discover/SourceLists` by enabled sources, and made TMDb
+  enrichment & poster search series-aware.
+- **Web client**: enabled `imdb-shows` and `rottentomatoes-shows` on Shows Trending and Top Rated.
+
 ## 12.4.2 — New organization & Netflix source removal
 
 **Plugin**, **web client**, and **installer**.

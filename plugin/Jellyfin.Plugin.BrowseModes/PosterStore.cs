@@ -132,24 +132,36 @@ public sealed class PosterStore
     /// <param name="title">The title.</param>
     /// <param name="year">The release year, when present.</param>
     /// <returns>Whether the payload was well formed.</returns>
-    public static bool TrySplitSearch(string payload, out string title, out int? year)
+    public static bool TrySplitSearch(string payload, out string title, out int? year) =>
+        TrySplitSearch(payload, out title, out year, out _);
+
+    /// <summary>
+    /// Splits a <see cref="SearchPrefix"/> payload into its title, optional year and media kind.
+    /// </summary>
+    /// <param name="payload">The part after the prefix.</param>
+    /// <param name="title">The title.</param>
+    /// <param name="year">The release year, when present.</param>
+    /// <param name="isSeries">Whether the search targets a TV series.</param>
+    /// <returns>Whether the payload was well formed.</returns>
+    public static bool TrySplitSearch(string payload, out string title, out int? year, out bool isSeries)
     {
         title = string.Empty;
         year = null;
+        isSeries = false;
 
-        var separator = payload.IndexOf(SearchSeparator);
-        if (separator < 0)
+        var parts = payload.Split(SearchSeparator);
+        if (parts.Length < 2)
         {
             return false;
         }
 
-        title = payload.Substring(0, separator);
-        var yearText = payload.Substring(separator + 1);
-        if (int.TryParse(yearText, out var parsed))
+        title = parts[0];
+        if (int.TryParse(parts[1], out var parsed))
         {
             year = parsed;
         }
 
+        isSeries = parts.Length > 2 && parts[2].Equals("tv", StringComparison.OrdinalIgnoreCase);
         return !string.IsNullOrWhiteSpace(title);
     }
 
@@ -421,12 +433,12 @@ public sealed class PosterStore
 
         if (spec.StartsWith(SearchPrefix, StringComparison.Ordinal))
         {
-            if (!TrySplitSearch(spec.Substring(SearchPrefix.Length), out var title, out var year))
+            if (!TrySplitSearch(spec.Substring(SearchPrefix.Length), out var title, out var year, out var isSeries))
             {
                 return null;
             }
 
-            return await _discoverClient.FindPosterUrlAsync(title, year, cancellationToken).ConfigureAwait(false);
+            return await _discoverClient.FindPosterUrlAsync(title, year, isSeries, cancellationToken).ConfigureAwait(false);
         }
 
         return null;
