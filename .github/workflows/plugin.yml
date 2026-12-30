@@ -20,7 +20,23 @@ env:
   SUPPORTED_JELLYFIN: '12.3 12.4'
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # The same script the local guardrails run.
+      - name: Check
+        run: bash scripts/check.sh
+
   build:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

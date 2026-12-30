@@ -474,7 +474,7 @@ PATH="$work/bin:$PATH" BM_LIB_DIR="$work/lib" BM_STATE_DIR="$work/state" BM_SKIP
 check "enable refuses when the script is piped from stdin" test "$rc" -ne 0
 check "piped refusal added no cron line" test ! -s "$work/crontab.txt"
 if [ "$(id -u)" -ne 0 ]; then
-  BM_SKIP_ROOT_CHECK= PATH="$work/bin:$PATH" bash "$script" --enable-auto-update > "$work/out" 2>&1; rc=$?
+  BM_SKIP_ROOT_CHECK='' PATH="$work/bin:$PATH" bash "$script" --enable-auto-update > "$work/out" 2>&1; rc=$?
   check "non-root enable is refused" test "$rc" -ne 0
   check "non-root enable added no cron line" test ! -s "$work/crontab.txt"
 fi

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Shared helpers for the installer tests. Sourced; expects $work, $pass and $fail.
+: "${work:?}"
 
 check() { # check <description> <command...>
   local desc="$1"; shift
