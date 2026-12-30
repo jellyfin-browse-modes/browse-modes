@@ -3,8 +3,8 @@
     "releases": {
         "12.4": {
             "plugin": "12.4.4",
-            "web": "12.4.4",
-            "webSha256": "5da75ff4a7da81b3868de7fc825a6e86b096b448ec76f4aff681ad1ece5187a0"
+            "web": "12.4.5",
+            "webSha256": "0cb87dac03ed7f1b3de8cc636dd41848794e762bae60111768cdd3e3244dd8dc"
         }
     }
 }
