@@ -19,7 +19,7 @@ One plugin and two clients. **The server itself is stock** — there is no forke
 ```
 plugin/                Server plugin, C#.  Custom /Discover API. Serves every client.
 jellyfin-web/          Web client, React.  Browser, desktop, and the Android PHONE app.
-                       (the project's fork lives in AvonWilliams/jellyfin-web)
+                       (the project's fork lives in jellyfin-browse-modes/jellyfin-web)
 Jellyfinx TV           Current Android TV / Google TV client. Independent GPL-3.0 app:
                        https://github.com/jellyfinx-tv/builds — not in this tree.
 jellyfin-androidtv/    HISTORICAL: old patched jellyfin-androidtv v0.19.9 fork,
@@ -223,7 +223,7 @@ All appear in Dashboard → Scheduled Tasks:
 | Task | Triggers |
 |---|---|
 | BM: Refresh TMDb discover lists | Startup; every 4 hours — deliberately shorter than the 6 hour cache expiry |
-| BM: Refresh snapshot source lists | Startup; daily — downloads IMDb, Netflix, Letterboxd and Rotten Tomatoes ranked lists |
+| BM: Refresh snapshot source lists | Startup; daily — downloads IMDb, Letterboxd and Rotten Tomatoes ranked lists |
 | BM: Refresh studio item counts | Startup; every 24 hours |
 | BM: Refresh browse mode counts | Startup; every 24 hours — picker counts and the people index per library |
 | BM: Clean up cached source posters | Startup; daily — removes posters not served for two months |

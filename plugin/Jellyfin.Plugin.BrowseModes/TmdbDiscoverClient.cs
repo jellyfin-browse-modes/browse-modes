@@ -141,14 +141,7 @@ public sealed class TmdbDiscoverClient : IDisposable
             return null;
         }
 
-        var match = await SearchForPosterAsync(title, year, cancellationToken).ConfigureAwait(false);
-        if (match is null && title.EndsWith(" netflix", StringComparison.OrdinalIgnoreCase))
-        {
-            // The "netflix" hint can be too restrictive for TMDb's literal search; retry bare.
-            match = await SearchForPosterAsync(title.Substring(0, title.Length - " netflix".Length), year, cancellationToken).ConfigureAwait(false);
-        }
-
-        return match;
+        return await SearchForPosterAsync(title, year, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<string?> SearchForPosterAsync(string title, int? year, CancellationToken cancellationToken)

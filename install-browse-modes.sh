@@ -19,8 +19,8 @@
 # --auto run puts it back when compat.json has an entry for the new version.
 set -euo pipefail
 
-PLUGIN_REPO="AvonWilliams/jellyfin-browse-modes"
-WEB_REPO="AvonWilliams/jellyfin-web"
+PLUGIN_REPO="jellyfin-browse-modes/browse-modes"
+WEB_REPO="jellyfin-browse-modes/jellyfin-web"
 
 HOST="${JELLYFIN_HOST:-127.0.0.1}"
 PORT="${JELLYFIN_PORT:-8096}"

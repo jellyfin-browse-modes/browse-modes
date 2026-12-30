@@ -5,7 +5,7 @@
     "guid": "0d5f6a1e-3b7c-4c62-9a4d-2e8f1b6c9a37",
     "name": "Browse Modes",
     "overview": "Discover lists backing the Browse Modes tile grid.",
-    "owner": "avonwilliams",
+    "owner": "jellyfin-browse-modes",
     "targetAbi": "__TARGET_ABI__",
     "timestamp": "__TIMESTAMP__",
     "version": "__VERSION__",

@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AvonWilliams/jellyfin-browse-modes/releases/latest"><img src="https://img.shields.io/github/v/release/AvonWilliams/jellyfin-browse-modes?style=flat-square&color=D7BB75" alt="Latest release"></a>
+  <a href="https://github.com/jellyfin-browse-modes/browse-modes/releases/latest"><img src="https://img.shields.io/github/v/release/jellyfin-browse-modes/browse-modes?style=flat-square&color=D7BB75" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-7FBB8E?style=flat-square" alt="License: MIT"></a>
-  <a href="#compatibility"><img src="https://img.shields.io/badge/Jellyfin-12.2%20%E2%80%93%2012.4-69A1C6?style=flat-square" alt="Jellyfin 12.2–12.4"></a>
+  <a href="#compatibility"><img src="https://img.shields.io/badge/Jellyfin-12.4-69A1C6?style=flat-square" alt="Jellyfin 12.4"></a>
 </p>
 
 > **Independent project.** Jellyfin Browse Modes is a community plugin and client project. It is
@@ -27,7 +27,7 @@ exactly as it was.
 
 What makes it different from stock Jellyfin browsing:
 
-- **Curated discovery into your own library.** Ranked lists (TMDb live, plus IMDb, Netflix,
+- **Curated discovery into your own library.** Ranked lists (TMDb live, plus IMDb,
   Letterboxd and Rotten Tomatoes snapshot lists) are narrowed to the titles you actually own, and
   keep each title's rank badge. Optional "missing" stubs show wanted titles that are not in your
   library yet — they are display-only and never written to your library.
@@ -148,19 +148,19 @@ failure.
 **Native Debian/Ubuntu:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AvonWilliams/jellyfin-browse-modes/refs/heads/main/install-browse-modes.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/jellyfin-browse-modes/browse-modes/refs/heads/main/install-browse-modes.sh | sudo bash
 ```
 
 **Docker** (run as root or a member of the `docker` group):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AvonWilliams/jellyfin-browse-modes/refs/heads/main/install-browse-modes.sh | bash -s -- --docker jellyfin
+curl -fsSL https://raw.githubusercontent.com/jellyfin-browse-modes/browse-modes/refs/heads/main/install-browse-modes.sh | bash -s -- --docker jellyfin
 ```
 
 > **Precaution:** the one-liners pipe a remote script into a shell. If you prefer to read it first:
 >
 > ```bash
-> curl -fsSL -o install-browse-modes.sh https://raw.githubusercontent.com/AvonWilliams/jellyfin-browse-modes/refs/heads/main/install-browse-modes.sh
+> curl -fsSL -o install-browse-modes.sh https://raw.githubusercontent.com/jellyfin-browse-modes/browse-modes/refs/heads/main/install-browse-modes.sh
 > less install-browse-modes.sh
 > sudo bash install-browse-modes.sh
 > ```
@@ -197,7 +197,7 @@ Off by default. Enable it after inspecting a saved copy of the script — the st
 runs, not a fresh download on every tick:
 
 ```bash
-curl -fsSL -o install-browse-modes.sh https://raw.githubusercontent.com/AvonWilliams/jellyfin-browse-modes/refs/heads/main/install-browse-modes.sh
+curl -fsSL -o install-browse-modes.sh https://raw.githubusercontent.com/jellyfin-browse-modes/browse-modes/refs/heads/main/install-browse-modes.sh
 less install-browse-modes.sh
 sudo bash install-browse-modes.sh --enable-auto-update                              # native
 bash install-browse-modes.sh --enable-auto-update --docker jellyfin                 # one container
@@ -247,12 +247,12 @@ own bundled TMDb key is not reachable from plugins, so the plugin needs its own.
 1. In Jellyfin: **Dashboard → Plugins → Repositories → +** and add:
 
    ```
-   https://avonwilliams.github.io/jellyfin-browse-modes/manifest.json
+   https://jellyfin-browse-modes.github.io/browse-modes/manifest.json
    ```
 
 2. Go to **Catalog**, find **Browse Modes**, click **Install**, and restart Jellyfin.
 3. For the web bundle, download the matching `jellyfin-web-browse-modes-<version>.zip` from
-   [AvonWilliams/jellyfin-web releases](https://github.com/AvonWilliams/jellyfin-web/releases),
+   [jellyfin-browse-modes/jellyfin-web releases](https://github.com/jellyfin-browse-modes/jellyfin-web/releases),
    unpack it (files are at the top level, no `dist/` wrapper), and copy it over your web root —
    `/usr/share/jellyfin/web` for native apt/linuxserver, `/jellyfin/jellyfin-web` for the
    official Docker image. Hard-refresh afterwards.
@@ -271,7 +271,7 @@ this repository and from the official Jellyfin apps. It replaced the old patched
 
 1. Download the latest `jellyfinx-tv-<version>.apk` from
    [jellyfinx-tv/builds releases](https://github.com/jellyfinx-tv/builds/releases/latest). The
-   short link `avonwilliams.github.io/jellyfin-browse-modes/tv` redirects there.
+   short link `jellyfin-browse-modes.github.io/browse-modes/tv` redirects there.
 2. Install it on the TV (file manager, or over ADB):
 
    ```bash
@@ -297,9 +297,9 @@ Three layers, with **no forked Jellyfin server**:
 
 - **Plugin (`plugin/Jellyfin.Plugin.BrowseModes/`)** — a stock-Jellyfin plugin. It exposes
   `/Discover/*` REST endpoints, five scheduled tasks that keep ranked lists, counts, the people
-  index and the poster cache warm, SQLite-backed snapshot source lists (IMDb, Netflix, Letterboxd,
+  index and the poster cache warm, SQLite-backed snapshot source lists (IMDb, Letterboxd,
   Rotten Tomatoes), and a TMDb client.
-- **Web client (`jellyfin-web` fork, released from AvonWilliams/jellyfin-web)** — renders the
+- **Web client (`jellyfin-web` fork, released from jellyfin-browse-modes/jellyfin-web)** — renders the
   Browse Modes tile grid, pickers, shelves, rank badges and mode-scoped sort settings. Because the
   Jellyfin phone app is a WebView over the server's web bundle, it inherits this automatically.
 - **Jellyfinx TV (independent project)** — native Kotlin client that consumes the plugin's
@@ -335,7 +335,7 @@ Ranked-list query parameters: `userId`, `parentId`, `fields` (comma-delimited), 
 | Task | Default triggers | What it does |
 |---|---|---|
 | BM: Refresh TMDb discover lists | Startup; every 4 hours | Keeps the TMDb trending and top-rated lists warm |
-| BM: Refresh snapshot source lists | Startup; daily | Downloads and stores IMDb, Netflix, Letterboxd and Rotten Tomatoes ranked lists |
+| BM: Refresh snapshot source lists | Startup; daily | Downloads and stores IMDb, Letterboxd and Rotten Tomatoes ranked lists |
 | BM: Refresh studio item counts | Startup; every 24 hours | Caches how many titles each studio has |
 | BM: Refresh browse mode counts | Startup; every 24 hours | Pre-computes picker item counts and the people index per library |
 | BM: Clean up cached source posters | Startup; daily | Deletes cached posters not served for two months |
@@ -351,16 +351,12 @@ Jellyfin `major.minor` maps to the plugin and web-bundle releases tested on it:
 
 | Jellyfin | Plugin | Web bundle |
 |---|---|---|
-| **12.4** | `12.4.1` | `12.4.1` |
-| **12.3** | `12.3.1` | `12.3.4` |
-| **12.2** | `2.4.2` | `2.4.2` |
+| **12.4** | `12.4.2` | `12.4.2` |
 
 - Releases are numbered `<Jellyfin major>.<Jellyfin minor>.<patch>`; the first two numbers are the
   Jellyfin line, the last is this project's patch.
 - If your Jellyfin version has **no entry** in `compat.json`, the installer changes nothing and
   you stay on stock Jellyfin. Entries are only added after a release is tested.
-- Older **12.0** and **12.1** have frozen plugin-only entries in the plugin catalog (no web build
-  and no installer entry).
 - **Android TV:** [Jellyfinx TV](https://github.com/jellyfinx-tv/builds) — an independent client,
   not version-locked to `compat.json`; it works with stock Jellyfin servers and integrates with
   Browse Modes when the plugin is installed.
@@ -515,7 +511,7 @@ tokens, or personal server details.
 - **[Jellyfinx TV](https://github.com/jellyfinx-tv/builds)** — independent GPL-3.0 Android TV /
   Google TV client for Jellyfin with native Browse Modes integration (`/Discover/*` endpoints)
   when this plugin is installed; also works on stock Jellyfin servers without the plugin.
-- **[AvonWilliams/jellyfin-web](https://github.com/AvonWilliams/jellyfin-web)** — the web client
+- **[jellyfin-browse-modes/jellyfin-web](https://github.com/jellyfin-browse-modes/jellyfin-web)** — the web client
   fork that carries the Browse Modes UI.
 - **[Jellyfin](https://jellyfin.org)** — the free software media server this project extends.
   Jellyfin Browse Modes is not affiliated with or endorsed by the Jellyfin project.

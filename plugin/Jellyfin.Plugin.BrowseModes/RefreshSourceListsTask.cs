@@ -34,7 +34,7 @@ public class RefreshSourceListsTask : IScheduledTask
     public string Name => "BM: Refresh snapshot source lists";
 
     /// <inheritdoc />
-    public string Description => "Downloads the IMDb, Netflix, Letterboxd and Rotten Tomatoes ranked lists and stores them locally.";
+    public string Description => "Downloads the IMDb, Letterboxd and Rotten Tomatoes ranked lists and stores them locally.";
 
     /// <inheritdoc />
     public string Category => "Library";

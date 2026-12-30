@@ -5,14 +5,14 @@ export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const href = (path: string) => `${BASE}${path.startsWith('/') ? path : `/${path}`}`;
 export const iconUrl = (name: string) => href(`/icons/browse-modes/${name}.svg`);
 
-export const GITHUB_REPO = 'https://github.com/AvonWilliams/jellyfin-browse-modes';
+export const GITHUB_REPO = 'https://github.com/jellyfin-browse-modes/browse-modes';
 export const RELEASES_URL = `${GITHUB_REPO}/releases/latest`;
-export const WEB_FORK = 'https://github.com/AvonWilliams/jellyfin-web';
+export const WEB_FORK = 'https://github.com/jellyfin-browse-modes/jellyfin-web';
 export const JELLYFINX_TV = 'https://github.com/jellyfinx-tv/builds';
 export const JELLYFINX_TV_RELEASES = `${JELLYFINX_TV}/releases/latest`;
-export const MANIFEST_URL = 'https://avonwilliams.github.io/jellyfin-browse-modes/manifest.json';
+export const MANIFEST_URL = 'https://jellyfin-browse-modes.github.io/browse-modes/manifest.json';
 export const INSTALLER_RAW =
-  'https://raw.githubusercontent.com/AvonWilliams/jellyfin-browse-modes/refs/heads/main/install-browse-modes.sh';
+  'https://raw.githubusercontent.com/jellyfin-browse-modes/browse-modes/refs/heads/main/install-browse-modes.sh';
 export const INSTALLER_URL = `${GITHUB_REPO}/blob/main/install-browse-modes.sh`;
 
 export type Accent = 'slate' | 'gold' | 'sage';
@@ -311,7 +311,7 @@ export const scheduledTasks = [
   {
     name: 'BM: Refresh snapshot source lists',
     triggers: 'Startup; daily',
-    note: 'Downloads and stores IMDb, Netflix, Letterboxd and Rotten Tomatoes ranked lists.',
+    note: 'Downloads and stores IMDb, Letterboxd and Rotten Tomatoes ranked lists.',
   },
   {
     name: 'BM: Refresh studio item counts',

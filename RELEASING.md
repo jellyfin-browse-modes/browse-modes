@@ -10,7 +10,7 @@ checksummed.
 1. **Version numbers are `<Jellyfin major>.<Jellyfin minor>.<our patch>`.** `12.3.0` is the first
    release tested on Jellyfin 12.3. A fix within the same Jellyfin minor is `12.3.1`, then `12.3.2`.
    The third number is ours, not Jellyfin's. Compatibility is decided by the first two numbers only.
-2. **Tags:** plugin `v12.3.0` in this repo, web fork `v12.3.0-web` in `AvonWilliams/jellyfin-web`.
+2. **Tags:** plugin `v12.3.0` in this repo, web fork `v12.3.0-web` in `jellyfin-browse-modes/jellyfin-web`.
    A plugin tag builds only the ABI of its own major.minor (`v12.3.x` -> `targetAbi 12.3.0.0`).
    Older ABIs stay frozen at their existing `manifest.json` entries.
 3. **Never replace or edit the assets of a published tag.** If a release is wrong, ship the next
@@ -42,7 +42,7 @@ Upstream tags the first release of a minor without a patch number (`v12.3`), lat
 Needs **Node >= 24.11** and npm >= 11 (see `docs/TECHNICAL.md` section 8).
 
 ```bash
-cd jellyfin-web                       # remotes: origin = jellyfin/jellyfin-web, fork = AvonWilliams/jellyfin-web
+cd jellyfin-web                       # remotes: origin = jellyfin/jellyfin-web, fork = jellyfin-browse-modes/jellyfin-web
 git fetch origin --tags
 git checkout browse-modes
 git branch backup/browse-modes-pre-<new>                 # restore point
@@ -81,7 +81,7 @@ Add a `manifest.json` entry at the top of `versions`, with `"checksum": "PENDING
     "version": "12.4.0",
     "changelog": "Jellyfin 12.4 support.",
     "targetAbi": "12.4.0.0",
-    "sourceUrl": "https://github.com/AvonWilliams/jellyfin-browse-modes/releases/download/v12.4.0/browse-modes_12.4.0_12.4.0.zip",
+    "sourceUrl": "https://github.com/jellyfin-browse-modes/browse-modes/releases/download/v12.4.0/browse-modes_12.4.0_12.4.0.zip",
     "checksum": "PENDING-CI",
     "timestamp": "PENDING-CI"
 }
@@ -165,16 +165,16 @@ Fix anything that fails and repeat from step 1 or 2. Then remove the test contai
 ```bash
 git push origin main                                     # CI runs a build on main (version 0.0.0.N)
 git tag v<mm>.0 && git push origin v<mm>.0             # tag build: browse-modes_<mm>.0_<mm>.0.zip
-gh run watch -R AvonWilliams/jellyfin-browse-modes       # wait for green
+gh run watch -R jellyfin-browse-modes/browse-modes       # wait for green
 ```
 
 Read the MD5 and the timestamp from CI, never from a local build:
 
 ```bash
-gh run view <run id> -R AvonWilliams/jellyfin-browse-modes --log | grep "md5 browse-modes_"
+gh run view <run id> -R jellyfin-browse-modes/browse-modes --log | grep "md5 browse-modes_"
                                                          # also in the run's step summary
 # cross-check against the asset actually published on the release:
-mkdir -p /tmp/bm-asset && gh release download v<mm>.0 -R AvonWilliams/jellyfin-browse-modes -D /tmp/bm-asset
+mkdir -p /tmp/bm-asset && gh release download v<mm>.0 -R jellyfin-browse-modes/browse-modes -D /tmp/bm-asset
 md5sum /tmp/bm-asset/*.zip                               # must equal the CI value
 unzip -p /tmp/bm-asset/*.zip meta.json | python3 -c 'import json,sys;print(json.load(sys.stdin)["timestamp"])'
 ```
@@ -194,14 +194,14 @@ npm ci && npm run build:production
 (cd dist && zip -r ../jellyfin-web-browse-modes-<mm>.0.zip .)     # files at the zip's top level, no dist/ wrapper
 git push --force-with-lease fork browse-modes                       # the rebase rewrote history
 git tag v<mm>.0-web && git push fork v<mm>.0-web
-gh release create v<mm>.0-web -R AvonWilliams/jellyfin-web \
+gh release create v<mm>.0-web -R jellyfin-browse-modes/jellyfin-web \
   --title "Browse Modes web <mm>.0 (<mm>)" --notes "Jellyfin <mm>" jellyfin-web-browse-modes-<mm>.0.zip
 
 # Download the asset back and hash what GitHub serves:
-mkdir -p /tmp/bm-web && gh release download v<mm>.0-web -R AvonWilliams/jellyfin-web \
+mkdir -p /tmp/bm-web && gh release download v<mm>.0-web -R jellyfin-browse-modes/jellyfin-web \
   -p 'jellyfin-web-browse-modes-*.zip' -D /tmp/bm-web
 sha256sum /tmp/bm-web/*.zip
-gh api repos/AvonWilliams/jellyfin-web/releases/tags/v<mm>.0-web --jq '.assets[0].digest'   # must agree
+gh api repos/jellyfin-browse-modes/jellyfin-web/releases/tags/v<mm>.0-web --jq '.assets[0].digest'   # must agree
 ```
 
 ## 6. Publish: add the `compat.json` entry
@@ -218,7 +218,7 @@ Only now. Add the entry (keep older entries; the installer picks by the running 
 
 `plugin` and `web` are independent version numbers (for example plugin `12.4.1`, web `12.4.0`);
 each names the tag `v<plugin>` / `v<web>-web`. The installer builds the web URL as
-`https://github.com/AvonWilliams/jellyfin-web/releases/download/v<web>-web/jellyfin-web-browse-modes-<web>.zip`
+`https://github.com/jellyfin-browse-modes/jellyfin-web/releases/download/v<web>-web/jellyfin-web-browse-modes-<web>.zip`
 and finds the plugin in `manifest.json` by version and `targetAbi <key>.0.0`.
 
 Verify before pushing. The dry run downloads the real GitHub assets, checks them against the

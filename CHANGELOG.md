@@ -3,6 +3,20 @@
 Versions cover the project as a whole — plugin, web client and Android TV client are released
 together under one number, even when only one of them changed. Each entry says which parts moved.
 
+## 12.4.2 — New organization & Netflix source removal
+
+**Plugin**, **web client**, and **installer**.
+
+- **Netflix snapshot sources removed**: Netflix lists (global, AU, PH) are no longer fetched,
+  stored, or offered in the plugin's snapshot source settings; any existing Netflix entries in a
+  configuration or SQLite store are stripped on upgrade.
+- **Repository moved**: the project now lives at
+  [github.com/jellyfin-browse-modes/browse-modes](https://github.com/jellyfin-browse-modes/browse-modes)
+  (with the web fork at
+  [github.com/jellyfin-browse-modes/jellyfin-web](https://github.com/jellyfin-browse-modes/jellyfin-web)),
+  and the install manifest and site are served from
+  `https://jellyfin-browse-modes.github.io/browse-modes/`.
+
 ## 12.4.1 — More Like This recommendations & updated browse-mode icons
 
 **Plugin** and **web client**. Android TV is unchanged.

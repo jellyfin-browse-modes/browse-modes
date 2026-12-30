@@ -29,9 +29,6 @@ public sealed class SnapshotListFetcher
             [("imdb", "toprated")] = "https://raw.githubusercontent.com/crazyuploader/IMDb-Top-50/main/data/top250/movies.json",
             [("letterboxd", "toprated")] = "https://raw.githubusercontent.com/L-Dot/Letterboxd-list-scraper/master/example_output/json/lb_top250.json",
             [("rottentomatoes", "toprated")] = "https://raw.githubusercontent.com/minakdr/Rotten-Tomatoes-Certified-Fresh-Movies-Dataset-September-2024-Edition-/main/MoviesRatingRottenTomato.csv",
-            [("netflix", "trending")] = "https://raw.githubusercontent.com/dbready/netflix_top10/main/all-weeks-global.tsv",
-            [("netflix-au", "trending")] = "https://raw.githubusercontent.com/dbready/netflix_top10/main/all-weeks-countries.tsv",
-            [("netflix-ph", "trending")] = "https://raw.githubusercontent.com/dbready/netflix_top10/main/all-weeks-countries.tsv",
             // Trakt's lists live behind its API (a client_id header this fetcher does not send), so
             // these URLs are placeholders until a public snapshot mirror or a keyed fetch path
             // exists. ParseTrakt handles Trakt's JSON list shape regardless of the final URL.
@@ -78,7 +75,7 @@ public sealed class SnapshotListFetcher
     public async Task RefreshAsync(CancellationToken cancellationToken)
     {
         var sources = Plugin.Instance?.Configuration.Sources ?? new List<SourceListConfig>();
-        foreach (var source in sources.Where(s => s.Enabled))
+        foreach (var source in sources.Where(s => s.Enabled && !PluginConfiguration.IsRetiredSourceKey(s.Key)))
         {
             await RefreshOneAsync(source, cancellationToken).ConfigureAwait(false);
         }
@@ -86,6 +83,11 @@ public sealed class SnapshotListFetcher
 
     private async Task RefreshOneAsync(SourceListConfig source, CancellationToken cancellationToken)
     {
+        if (PluginConfiguration.IsRetiredSourceKey(source.Key))
+        {
+            return;
+        }
+
         var url = ResolveUrl(source);
         if (string.IsNullOrEmpty(url))
         {
@@ -100,7 +102,7 @@ public sealed class SnapshotListFetcher
             var (items, imdbIds) = Parse(source.Key, body);
             await EnrichImdbYearsAsync(items, imdbIds, cancellationToken).ConfigureAwait(false);
             await EnrichYearsByTitleAsync(source.Key, items, cancellationToken).ConfigureAwait(false);
-            var posterSpecs = ResolvePosterUrls(source.Key, items);
+            var posterSpecs = ResolvePosterUrls(items);
             var kind = source.Kind.Equals("trending", StringComparison.OrdinalIgnoreCase)
                 ? SourceListKind.Trending
                 : SourceListKind.TopRated;
@@ -167,7 +169,7 @@ public sealed class SnapshotListFetcher
     }
 
     /// <summary>
-    /// Fills in missing years on Rotten Tomatoes, Netflix and Trakt entries by searching each
+    /// Fills in missing years on Rotten Tomatoes and Trakt entries by searching each
     /// title on TMDb. Those sources carry no year (or an incomplete one), and the year-aware
     /// library matching in the controller only applies when one is present. Lookup failures are
     /// swallowed so a title that cannot be enriched simply stays yearless.
@@ -175,7 +177,6 @@ public sealed class SnapshotListFetcher
     private async Task EnrichYearsByTitleAsync(string sourceKey, IReadOnlyList<SourceListItem> items, CancellationToken cancellationToken)
     {
         if (!sourceKey.Equals("rottentomatoes", StringComparison.Ordinal)
-            && !sourceKey.StartsWith("netflix", StringComparison.Ordinal)
             && !sourceKey.Equals("trakt", StringComparison.Ordinal))
         {
             return;
@@ -221,17 +222,13 @@ public sealed class SnapshotListFetcher
         }
     }
 
-    private IReadOnlyList<string> ResolvePosterUrls(string sourceKey, IReadOnlyList<SourceListItem> items)
+    private IReadOnlyList<string> ResolvePosterUrls(IReadOnlyList<SourceListItem> items)
     {
-        // Netflix titles are often generic ("UNABOMBER", "The Widower"), so hint the search with
-        // the word "netflix" to avoid mismatching an unrelated film of the same name.
-        var hint = sourceKey.StartsWith("netflix", StringComparison.Ordinal) ? " netflix" : string.Empty;
-
         var specs = new List<string>(items.Count);
         foreach (var item in items)
         {
             // Look every title up on TMDb so all posters share the w342 size, regardless of source.
-            var spec = PosterStore.SearchPrefix + item.Title + hint + '\u001f' + (item.Year?.ToString() ?? string.Empty);
+            var spec = PosterStore.SearchPrefix + item.Title + '\u001f' + (item.Year?.ToString() ?? string.Empty);
             specs.Add(spec);
             item.PosterUrl = PosterStore.EncodeProxyUrl(spec);
         }
@@ -279,9 +276,6 @@ public sealed class SnapshotListFetcher
     private static string DisplayName(string key) => key switch
     {
         "imdb" => "IMDb",
-        "netflix" => "Netflix Global",
-        "netflix-au" => "Netflix Australia",
-        "netflix-ph" => "Netflix Philippines",
         "letterboxd" => "Letterboxd",
         "rottentomatoes" => "Rotten Tomatoes",
         "trakt" => "Trakt",
@@ -303,11 +297,6 @@ public sealed class SnapshotListFetcher
         if (key.Equals("rottentomatoes", StringComparison.Ordinal))
         {
             return (ParseRottenTomatoes(body), Array.Empty<(int Index, string TtId)>());
-        }
-
-        if (key.StartsWith("netflix", StringComparison.Ordinal))
-        {
-            return (ParseNetflix(key, body), Array.Empty<(int Index, string TtId)>());
         }
 
         if (key.Equals("trakt", StringComparison.Ordinal))
@@ -437,118 +426,6 @@ public sealed class SnapshotListFetcher
         return ranked;
     }
 
-    private static IReadOnlyList<SourceListItem> ParseNetflix(string key, string tsv)
-    {
-        // The netflix_top10 dataset is tab-separated. A country key ("netflix-<iso2>") selects one
-        // country from all-weeks-countries.tsv; the bare "netflix" reads all-weeks-global.tsv.
-        // The last ten weeks are unioned per title: the best weekly_rank wins, ties broken by
-        // cumulative_weeks_in_top_10 (higher first) and then the most recent week.
-        var iso2 = key.StartsWith("netflix-", StringComparison.Ordinal)
-            ? key.Substring("netflix-".Length).ToUpperInvariant()
-            : null;
-
-        var rows = new List<(int Rank, string Title, string Week, bool IsSeries, int CumulativeWeeks)>();
-        var lines = tsv.Split('\n');
-        for (var i = 0; i < lines.Length; i++)
-        {
-            var line = lines[i].Trim();
-            if (line.Length == 0)
-            {
-                continue;
-            }
-
-            var fields = line.Split('\t');
-
-            string week;
-            string category;
-            string title;
-            int rank;
-            int cumulativeWeeks;
-            if (iso2 is null)
-            {
-                // week, category, weekly_rank, show_title, ..., cumulative_weeks_in_top_10
-                if (fields.Length < 9)
-                {
-                    continue;
-                }
-
-                if (i == 0 && fields[0].Equals("week", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                week = fields[0];
-                category = fields[1];
-                if (!int.TryParse(fields[2], out rank) || !int.TryParse(fields[8], out cumulativeWeeks))
-                {
-                    continue;
-                }
-
-                title = fields[3];
-            }
-            else
-            {
-                // country_name, country_iso2, week, category, weekly_rank, show_title, ...
-                // cumulative_weeks_in_top_10
-                if (fields.Length < 8)
-                {
-                    continue;
-                }
-
-                if (i == 0 && fields[0].Equals("country_name", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                if (!fields[1].Equals(iso2, StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                week = fields[2];
-                category = fields[3];
-                if (!int.TryParse(fields[4], out rank) || !int.TryParse(fields[7], out cumulativeWeeks))
-                {
-                    continue;
-                }
-
-                title = fields[5];
-            }
-
-            if (!category.StartsWith("Film", StringComparison.OrdinalIgnoreCase)
-                && !category.StartsWith("TV", StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            if (string.IsNullOrWhiteSpace(title))
-            {
-                continue;
-            }
-
-            var isSeries = category.StartsWith("TV", StringComparison.OrdinalIgnoreCase);
-            rows.Add((rank, title.Trim(), week, isSeries, cumulativeWeeks));
-        }
-
-        var weeks = rows
-            .Select(r => r.Week)
-            .Distinct()
-            .OrderByDescending(w => w, StringComparer.Ordinal)
-            .Take(10)
-            .ToList();
-        var window = rows.Where(r => weeks.Contains(r.Week));
-
-        // Re-rank within each series/movie group so English and non-English rows do not share a
-        // rank (the dataset ranks them independently per language). Films come first, then TV, the
-        // same group order the previous per-week re-ranking produced; rank is the position in the
-        // merged list and the final list is capped at 50 entries.
-        return UnionAndRank(window, isSeries: false)
-            .Concat(UnionAndRank(window, isSeries: true))
-            .Select((u, index) => new SourceListItem { Rank = index + 1, Title = u.Title, Year = null, IsSeries = u.IsSeries })
-            .Take(50)
-            .ToList();
-    }
-
     /// <summary>
     /// Parses a Trakt ranked list. Trakt's own API nests each entry under a "movie" or "show"
     /// object; a combined community export may instead be a flat array with a "type"/"media_type"
@@ -616,40 +493,6 @@ public sealed class SnapshotListFetcher
         }
 
         return items;
-    }
-
-    private static IReadOnlyList<(string Title, bool IsSeries)> UnionAndRank(
-        IEnumerable<(int Rank, string Title, string Week, bool IsSeries, int CumulativeWeeks)> rows, bool isSeries)
-    {
-        // Union per title: best weekly_rank, highest cumulative weeks on the chart, newest week.
-        var best = new Dictionary<string, (int Rank, int CumulativeWeeks, string Week)>(StringComparer.OrdinalIgnoreCase);
-        foreach (var row in rows)
-        {
-            if (row.IsSeries != isSeries)
-            {
-                continue;
-            }
-
-            if (best.TryGetValue(row.Title, out var agg))
-            {
-                best[row.Title] = (
-                    Math.Min(agg.Rank, row.Rank),
-                    Math.Max(agg.CumulativeWeeks, row.CumulativeWeeks),
-                    string.CompareOrdinal(row.Week, agg.Week) > 0 ? row.Week : agg.Week);
-            }
-            else
-            {
-                best[row.Title] = (row.Rank, row.CumulativeWeeks, row.Week);
-            }
-        }
-
-        return best
-            .OrderBy(kv => kv.Value.Rank)
-            .ThenByDescending(kv => kv.Value.CumulativeWeeks)
-            .ThenByDescending(kv => kv.Value.Week, StringComparer.Ordinal)
-            .Take(25)
-            .Select(kv => (kv.Key, isSeries))
-            .ToList();
     }
 
     private static List<string> SplitCsvLine(string line)

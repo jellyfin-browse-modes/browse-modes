@@ -161,7 +161,7 @@ const description =
         </div>
         <ul class="mt-5 space-y-3 text-sm leading-relaxed text-muted">
           <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sage"></span>A tile grid in front of every Movies and TV library: 6 primary modes and 4 meta groups.</li>
-          <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold"></span>Ranked lists from TMDb, IMDb, Netflix, Letterboxd and Rotten Tomatoes — narrowed to what you own, with rank badges.</li>
+          <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold"></span>Ranked lists from TMDb, IMDb, Letterboxd and Rotten Tomatoes — narrowed to what you own, with rank badges.</li>
           <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-slateblue"></span>Tag-based moods, story themes, plot elements, worlds and styles from tags already on your items.</li>
           <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sage"></span><span><strong class="text-ink">All</strong> is always the first tile — the ordinary list is one click away.</span></li>
           <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold"></span>No forked Jellyfin server. The server side is an ordinary plugin.</li>
@@ -587,7 +587,7 @@ bash install-browse-modes.sh --enable-auto-update --docker jellyfin       # one 
               Android TV uses <a class="text-sage underline decoration-sage/40 underline-offset-2 hover:text-ink" href={JELLYFINX_TV} rel="noopener noreferrer">Jellyfinx TV</a>,
               an independent GPL-3.0 client. Download the latest APK from
               <a class="text-slateblue underline decoration-slateblue/40 underline-offset-2 hover:text-ink" href={JELLYFINX_TV_RELEASES} rel="noopener noreferrer">jellyfinx-tv/builds releases</a>
-              (or the short link <code class="font-mono text-xs text-ink/80">avonwilliams.github.io/jellyfin-browse-modes/tv</code>), then install it on the TV or over ADB:
+              (or the short link <code class="font-mono text-xs text-ink/80">jellyfin-browse-modes.github.io/browse-modes/tv</code>), then install it on the TV or over ADB:
             </p>
             <pre class="overflow-x-auto rounded-xl border border-white/10 bg-obsidian p-4 text-xs leading-relaxed text-ink/90"><code>{`adb connect <TV-IP>:5555
 adb install -r jellyfinx-tv-<version>.apk`}</code></pre>
@@ -616,10 +616,6 @@ adb install -r jellyfinx-tv-<version>.apk`}</code></pre>
             The installer and auto-updates only follow entries in <code class="font-mono text-xs text-ink/80">compat.json</code>.
             If your Jellyfin version has no entry, the installer changes nothing and you stay on
             stock Jellyfin. Entries are added only after a release is tested.
-          </p>
-          <p class="mt-4 text-xs leading-relaxed text-muted/80">
-            Older 12.0 and 12.1 have frozen plugin-only entries in the plugin catalog (no web
-            build and no installer entry).
           </p>
         </div>
 
@@ -699,7 +695,7 @@ adb install -r jellyfinx-tv-<version>.apk`}</code></pre>
               </a>
             </div>
             <p class="mt-4 text-xs text-muted/80">
-              Short link: <code class="font-mono text-[11px] text-ink/80">avonwilliams.github.io/jellyfin-browse-modes/tv</code>
+              Short link: <code class="font-mono text-[11px] text-ink/80">jellyfin-browse-modes.github.io/browse-modes/tv</code>
               redirects to the latest release.
             </p>
           </div>

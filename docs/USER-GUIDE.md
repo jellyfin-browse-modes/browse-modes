@@ -107,7 +107,7 @@ a plugin, exactly like any other Jellyfin plugin.
 In Jellyfin: **Dashboard → Plugins → Repositories → +**, and add this URL:
 
 ```
-https://avonwilliams.github.io/jellyfin-browse-modes/manifest.json
+https://jellyfin-browse-modes.github.io/browse-modes/manifest.json
 ```
 
 Then go to **Catalog**, find **Browse Modes**, click Install, and restart Jellyfin.
@@ -211,7 +211,7 @@ the web bundle is irrelevant to it.
 ### Step 1: Download Jellyfinx TV
 
 Get the latest release from [jellyfinx-tv/builds](https://github.com/jellyfinx-tv/builds/releases/latest)
-(or the short link `avonwilliams.github.io/jellyfin-browse-modes/tv`, which redirects there).
+(or the short link `jellyfin-browse-modes.github.io/browse-modes/tv`, which redirects there).
 
 On the TV you can install it with Android's file manager or with ADB.
 

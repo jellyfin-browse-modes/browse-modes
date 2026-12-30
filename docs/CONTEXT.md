@@ -39,17 +39,17 @@ _Avoid_: Tab, page, section
 
 **Discover**:
 Plugin-backed endpoints (`/Discover/{Trending,TopRated}/{Movies,Shows}`) that return
-ranked item lists from a selected **source** (TMDb live; IMDb/Netflix/Letterboxd as snapshot
+ranked item lists from a selected **source** (TMDb live; IMDb/Letterboxd/Rotten Tomatoes as snapshot
 lists), matched against the user's library. The TMDb source requires a TMDb API key.
 _Avoid_: API mode, remote list, TMDb mode
 
 **Source**:
-A provider of ranked top lists — TMDb, IMDb, Netflix, Rotten Tomatoes, Letterboxd, Consensus.
+A provider of ranked top lists — TMDb, IMDb, Rotten Tomatoes, Letterboxd, Consensus.
 One source contributes one or more ranked lists.
 _Avoid_: Provider, feed, service
 
 **Source list** (top list):
-A ranked list of titles from a source — e.g. IMDb Top 250, Netflix Top 10, TMDb Trending.
+A ranked list of titles from a source — e.g. IMDb Top 250, Letterboxd Top 250, TMDb Trending.
 Stored in the plugin's SQLite database and refreshed at runtime by a scheduled task.
 _Avoid_: Chart, ranking, feed
 

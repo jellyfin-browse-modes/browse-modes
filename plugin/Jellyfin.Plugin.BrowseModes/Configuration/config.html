@@ -114,7 +114,7 @@
                 </p>
                 <p>
                     The tile grid itself is part of the client (web or Android TV), not the plugin.
-                    See the <a href="https://github.com/AvonWilliams/jellyfin-browse-modes" target="_blank" rel="noopener">project README</a> for client install instructions.
+                    See the <a href="https://github.com/jellyfin-browse-modes/browse-modes" target="_blank" rel="noopener">project README</a> for client install instructions.
                 </p>
                 <p style="margin-top:1em;">
                     <strong>Scheduled tasks:</strong> "Refresh TMDb discover lists" (every 4 hours),
@@ -188,7 +188,7 @@
                     <div class="bmSection">
                         <div class="bmSectionTitle">Snapshot sources</div>
                         <div class="fieldDescription">
-                            Ranked lists from IMDb, Netflix, Letterboxd and Rotten Tomatoes, refreshed
+                            Ranked lists from IMDb, Letterboxd and Rotten Tomatoes, refreshed
                             daily. Leave a URL empty to use the built-in default. Scraping is a
                             last-resort fallback and is off by default.
                         </div>
@@ -238,9 +238,6 @@
             // The snapshot ranked-list sources the plugin serves alongside TMDb.
             var SOURCES = [
                 { key: 'imdb', label: 'IMDb' },
-                { key: 'netflix', label: 'Netflix Global' },
-                { key: 'netflix-au', label: 'Netflix Australia' },
-                { key: 'netflix-ph', label: 'Netflix Philippines' },
                 { key: 'letterboxd', label: 'Letterboxd' },
                 { key: 'rottentomatoes', label: 'Rotten Tomatoes' },
                 { key: 'trakt', label: 'Trakt' }
@@ -322,7 +319,9 @@
             // One row per configured list (key + kind). A source such as IMDb has a trending and a
             // top-rated list, so rows are not collapsed by key.
             function initSources(list) {
-                sources = (list || []).map(function (existing) {
+                sources = (list || []).filter(function (existing) {
+                    return !String(existing.Key || '').trim().toLowerCase().startsWith('netflix');
+                }).map(function (existing) {
                     return {
                         key: existing.Key,
                         label: sourceLabel(existing.Key, existing.Kind),

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using System.Xml.Serialization;
@@ -123,9 +124,6 @@ public class PluginConfiguration : BasePluginConfiguration
     {
         new SourceListConfig { Key = "imdb", Kind = "trending" },
         new SourceListConfig { Key = "imdb", Kind = "toprated" },
-        new SourceListConfig { Key = "netflix", Kind = "trending" },
-        new SourceListConfig { Key = "netflix-au", Kind = "trending" },
-        new SourceListConfig { Key = "netflix-ph", Kind = "trending" },
         new SourceListConfig { Key = "letterboxd", Kind = "toprated" },
         new SourceListConfig { Key = "rottentomatoes", Kind = "toprated" },
         new SourceListConfig { Key = "trakt", Kind = "trending" },
@@ -133,10 +131,22 @@ public class PluginConfiguration : BasePluginConfiguration
     };
 
     /// <summary>
+    /// Returns whether a source key belongs to a retired source. Older plugin versions saved
+    /// Netflix lists in configuration files and in the SQLite store; those entries are stripped on
+    /// load so they disappear cleanly on upgrade.
+    /// </summary>
+    /// <param name="key">The source key to check.</param>
+    /// <returns>True when the key is a retired Netflix source key.</returns>
+    internal static bool IsRetiredSourceKey(string? key) =>
+        !string.IsNullOrWhiteSpace(key)
+        && key.Trim().StartsWith("netflix", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
     /// Collapses entries that repeat the same key and kind into one, in first-seen order. Lists
     /// that earlier versions already saved with the default entries repeated are healed here.
     /// Where copies differ the one the user changed (a custom URL, disabled, or scraping allowed)
-    /// is kept over an untouched default; otherwise the first copy wins.
+    /// is kept over an untouched default; otherwise the first copy wins. Retired sources are
+    /// dropped so configurations saved by older versions load without them.
     /// </summary>
     private static List<SourceListConfig> Normalize(List<SourceListConfig>? value)
     {
@@ -149,7 +159,7 @@ public class PluginConfiguration : BasePluginConfiguration
         var positions = new Dictionary<(string Key, string Kind), int>();
         foreach (var entry in value)
         {
-            if (entry is null)
+            if (entry is null || IsRetiredSourceKey(entry.Key))
             {
                 continue;
             }

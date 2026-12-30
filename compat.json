@@ -2,19 +2,9 @@
     "schema": 1,
     "releases": {
         "12.4": {
-            "plugin": "12.4.1",
-            "web": "12.4.1",
-            "webSha256": "6ca3b1eb7ca3d6c3f7360899894bea2f39f07d9ed46a0dc4d62ffde47fdbbde4"
-        },
-        "12.3": {
-            "plugin": "12.3.1",
-            "web": "12.3.4",
-            "webSha256": "7cb86760d2e1b5be4b2dc11f8fbf12fada94fdce2944fa6a1eeeba5744f1f4a9"
-        },
-        "12.2": {
-            "plugin": "2.4.2",
-            "web": "2.4.2",
-            "webSha256": "65123d88338acb4cfae18fd8a6b2d37f52a75d709ea02549dc393cea6552e0bb"
+            "plugin": "12.4.2",
+            "web": "12.4.2",
+            "webSha256": "PENDING"
         }
     }
 }

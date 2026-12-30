@@ -132,7 +132,6 @@ generic glyph:
 |----------|------|
 | TMDb | TMDb logo (monochrome) |
 | IMDb | IMDb logo |
-| Netflix | red "N" |
 | Rotten Tomatoes | tomato mark |
 | Letterboxd | letterbox logo |
 | Consensus | TBD |

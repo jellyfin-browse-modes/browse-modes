@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Data.Enums;
 using Jellyfin.Extensions;
+using Jellyfin.Plugin.BrowseModes.Configuration;
 using Jellyfin.Plugin.BrowseModes.Data;
 using MediaBrowser.Controller.Dto;
 using MediaBrowser.Controller.Entities;
@@ -276,6 +277,7 @@ public class DiscoverController : ControllerBase
     {
         var lists = _sourceListStore.GetAllLists();
         var result = lists
+            .Where(list => !PluginConfiguration.IsRetiredSourceKey(list.Source))
             .Select(list => new SourceListSummaryDto
             {
                 Source = list.Source,
@@ -390,6 +392,11 @@ public class DiscoverController : ControllerBase
     /// </summary>
     private static bool IsSupportedSource(string source, SourceListKind kind)
     {
+        if (PluginConfiguration.IsRetiredSourceKey(source))
+        {
+            return false;
+        }
+
         if (source.Equals(DefaultSource, StringComparison.OrdinalIgnoreCase))
         {
             return TmdbDiscoverClient.HasApiKey;

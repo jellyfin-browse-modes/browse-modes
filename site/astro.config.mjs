@@ -2,8 +2,8 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://avonwilliams.github.io',
-  base: '/jellyfin-browse-modes',
+  site: 'https://jellyfin-browse-modes.github.io',
+  base: '/browse-modes',
   output: 'static',
   vite: {
     plugins: [tailwindcss()],

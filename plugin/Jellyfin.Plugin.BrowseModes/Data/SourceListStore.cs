@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Jellyfin.Plugin.BrowseModes.Configuration;
 using MediaBrowser.Common.Configuration;
 using Microsoft.EntityFrameworkCore;
 
@@ -36,6 +37,11 @@ public sealed class SourceListStore
     /// <param name="items">The ranked titles, with <see cref="SourceListItem.Rank"/> already set.</param>
     public void ReplaceList(string source, SourceListKind kind, string title, IReadOnlyList<SourceListItem> items)
     {
+        if (PluginConfiguration.IsRetiredSourceKey(source))
+        {
+            return;
+        }
+
         using var db = CreateContext();
         var existing = db.SourceLists
             .Include(l => l.Items)
@@ -72,6 +78,11 @@ public sealed class SourceListStore
     /// <returns>The ranked titles.</returns>
     public IReadOnlyList<SourceListItem> GetList(string source, SourceListKind kind)
     {
+        if (PluginConfiguration.IsRetiredSourceKey(source))
+        {
+            return Array.Empty<SourceListItem>();
+        }
+
         using var db = CreateContext();
         return db.SourceListItems
             .Where(i => i.SourceList.Source == source && i.SourceList.Kind == kind)
@@ -92,6 +103,8 @@ public sealed class SourceListStore
             .AsNoTracking()
             .OrderBy(l => l.Source)
             .ThenBy(l => l.Kind)
+            .ToList()
+            .Where(l => !PluginConfiguration.IsRetiredSourceKey(l.Source))
             .ToList();
     }
 
@@ -101,9 +114,31 @@ public sealed class SourceListStore
         if (!_initialized)
         {
             SourceListDbContext.EnsureSchema(context);
+            PurgeRetiredLists(context);
             _initialized = true;
         }
 
         return context;
+    }
+
+    /// <summary>
+    /// Deletes lists left behind by retired sources so rows saved by older versions disappear
+    /// from the database on upgrade.
+    /// </summary>
+    private static void PurgeRetiredLists(SourceListDbContext context)
+    {
+        var retired = context.SourceLists
+            .Include(l => l.Items)
+            .ToList()
+            .Where(l => PluginConfiguration.IsRetiredSourceKey(l.Source))
+            .ToList();
+        if (retired.Count == 0)
+        {
+            return;
+        }
+
+        context.SourceListItems.RemoveRange(retired.SelectMany(l => l.Items));
+        context.SourceLists.RemoveRange(retired);
+        context.SaveChanges();
     }
 }
