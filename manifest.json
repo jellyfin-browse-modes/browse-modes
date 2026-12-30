@@ -13,8 +13,8 @@
                 "changelog": "Initial release under jellyfin-browse-modes organization: adds /Discover/Similar/{itemId} for More Like This, syncs Browse Modes icons, and removes Netflix sources.",
                 "targetAbi": "12.4.0.0",
                 "sourceUrl": "https://github.com/jellyfin-browse-modes/browse-modes/releases/download/v12.4.2/browse-modes_12.4.2_12.4.0.zip",
-                "checksum": "PENDING-CI",
-                "timestamp": "PENDING-CI"
+                "checksum": "b00d38ed16b129b96fa49dee261af1d1",
+                "timestamp": "2026-12-30T04:56:30Z"
             }
         ]
     }

@@ -4,7 +4,7 @@
         "12.4": {
             "plugin": "12.4.2",
             "web": "12.4.2",
-            "webSha256": "PENDING"
+            "webSha256": "eb7f9fe57e2a934b3fdf8554a258e38fd1fd8ef9e15486ed22ff3fde8e9e9f16"
         }
     }
 }
