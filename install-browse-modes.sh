@@ -609,7 +609,10 @@ for m in c.get("Mounts") or []:
 # Names of the installed Browse Modes plugin dirs (one per line).
 dk_plugin_dirs() {
   if [ -n "$DK_CFG_HOST" ]; then
-    ls -1 "$DK_CFG_HOST/$DK_PLUGINS" 2>/dev/null | grep '^Browse Modes_' || true
+    local dir
+    for dir in "$DK_CFG_HOST/$DK_PLUGINS"/Browse\ Modes_*; do
+      if [ -e "$dir" ]; then printf '%s\n' "${dir##*/}"; fi
+    done
   else
     docker exec "$CONTAINER" ls -1 "$DK_DATA/$DK_PLUGINS" 2>/dev/null | grep '^Browse Modes_' || true
   fi
@@ -863,7 +866,7 @@ do_status() {
 # ---- auto-update switch ------------------------------------------------------
 
 do_enable() {
-  local self src_sum min hour existing args new_line current others marker cron_path dockerbin rc=0
+  local self src_sum min existing args new_line current others marker cron_path dockerbin rc=0
   command -v crontab >/dev/null 2>&1 || { echo "crontab not found; install cron first" >&2; exit 1; }
   for cmd in curl unzip python3 flock md5sum sha256sum; do
     command -v "$cmd" >/dev/null 2>&1 || echo "Warning: required command not found: $cmd (the updater will fail without it)" >&2
@@ -1665,7 +1668,7 @@ confirm() {
 # indexes. Accepts numbers, comma lists and ranges (1, 1,3, 1-3, "1 3").
 SEL=""
 parse_selection() {
-  local toks tok a b i
+  local tok a b i
   local -a parts
   SEL=" "
   read -ra parts <<< "${1//,/ }"
@@ -2070,9 +2073,7 @@ print_summary() {
       case "$line" in "  "*) echo "  $line" ;; *) echo "  - $line" ;; esac
     done
   fi
-  SUMMARY_FAILED="$failed"
 }
-SUMMARY_FAILED=0
 
 # ---- main (install) -----------------------------------------------------------
 

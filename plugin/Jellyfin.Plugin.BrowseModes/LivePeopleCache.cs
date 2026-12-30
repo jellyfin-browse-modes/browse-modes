@@ -173,12 +173,14 @@ public sealed class LivePeople
                 {
                     var c = b.Entry.TitleCount.CompareTo(a.Entry.TitleCount);
                     return c != 0 ? c : byName(a, b);
-                },
+                }
+                ,
                 PersonIndexSort.FewestTitles => (a, b) =>
                 {
                     var c = a.Entry.TitleCount.CompareTo(b.Entry.TitleCount);
                     return c != 0 ? c : byName(a, b);
-                },
+                }
+                ,
                 _ => byName
             };
 

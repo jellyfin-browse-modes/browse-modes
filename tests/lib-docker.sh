@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Fake Jellyfin, stub docker/crontab and container helpers shared by the Docker
 # and interactive tests. Sourced after tests/lib.sh; expects $work, $script, $repo.
+: "${work:?}" "${script:?}"
 
 # ---- fake Jellyfin -----------------------------------------------------------
 # The X-Ctr header says which container is asking (the docker stub adds it to
@@ -41,8 +42,10 @@ echo "12.3.0" > "$work/jf_version"
 echo "jf" > "$work/default_ctr"
 python3 "$work/fake_jf.py" "$work" > "$work/port" &
 server_pid=$!
+export server_pid
 for _ in $(seq 1 50); do [ -s "$work/port" ] && break; sleep 0.1; done
 port="$(cat "$work/port")"
+export port
 
 # ---- stub docker -------------------------------------------------------------
 # Container NAME lives in $work/ctr/NAME: inspect.json and fs/ (its filesystem).
