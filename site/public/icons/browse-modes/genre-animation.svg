@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <path fill="none" stroke="#000000" stroke-opacity="0.6" stroke-width="0.7" stroke-linejoin="round" d="M9.85 4.4A0.75 0.75 0 1 0 11.35 4.4A0.75 0.75 0 1 0 9.85 4.4ZM6.6 5.2A1 1 0 1 0 8.6 5.2A1 1 0 1 0 6.6 5.2ZM3.95 7.4A1.25 1.25 0 1 0 6.45 7.4A1.25 1.25 0 1 0 3.95 7.4ZM2.5 10.6A1.5 1.5 0 1 0 5.5 10.6A1.5 1.5 0 1 0 2.5 10.6Z"/>
+  <path fill="#9CC3DD" d="M9.85 4.4A0.75 0.75 0 1 0 11.35 4.4A0.75 0.75 0 1 0 9.85 4.4Z"/>
+  <path fill="#9CC3DD" d="M6.6 5.2A1 1 0 1 0 8.6 5.2A1 1 0 1 0 6.6 5.2Z"/>
+  <path fill="#9CC3DD" d="M3.95 7.4A1.25 1.25 0 1 0 6.45 7.4A1.25 1.25 0 1 0 3.95 7.4Z"/>
+  <path fill="#9CC3DD" d="M2.5 10.6A1.5 1.5 0 1 0 5.5 10.6A1.5 1.5 0 1 0 2.5 10.6Z"/>
+  <path fill="none" stroke="#000000" stroke-opacity="0.6" stroke-width="0.7" stroke-linejoin="round" d="M1.6 16.4A3 3 0 1 0 7.6 16.4A3 3 0 1 0 1.6 16.4Z"/>
+  <path fill="#69A1C6" d="M1.6 16.4A3 3 0 1 0 7.6 16.4A3 3 0 1 0 1.6 16.4Z"/>
+  <path fill="none" stroke="#000000" stroke-opacity="0.6" stroke-width="0.7" stroke-linejoin="round" d="M8.4 21 L12.26 19.3 L8.65 16.79 L8.4 21Z"/>
+  <path fill="#C6A179" d="M8.4 21 L12.26 19.3 L8.65 16.79 L8.4 21Z"/>
+  <path fill="none" stroke="#000000" stroke-opacity="0.6" stroke-width="0.7" stroke-linejoin="round" d="M8.4 21 L9.8 20.39 L8.49 19.48 L8.4 21Z"/>
+  <path fill="#5B6072" d="M8.4 21 L9.8 20.39 L8.49 19.48 L8.4 21Z"/>
+  <path fill="none" stroke="#000000" stroke-opacity="0.6" stroke-width="0.7" stroke-linejoin="round" d="M12.26 19.3 L18.88 9.77 L15.27 7.26 L8.65 16.79Z"/>
+  <path fill="#D7BB75" d="M12.26 19.3 L18.88 9.77 L15.27 7.26 L8.65 16.79Z"/>
+  <path fill="none" stroke="#000000" stroke-opacity="0.6" stroke-width="0.7" stroke-linejoin="round" d="M11.07 18.47 L17.69 8.95 L16.46 8.09 L9.84 17.62Z"/>
+  <path fill="#EAD9A6" d="M11.07 18.47 L17.69 8.95 L16.46 8.09 L9.84 17.62Z"/>
+  <path fill="none" stroke="#000000" stroke-opacity="0.6" stroke-width="0.7" stroke-linejoin="round" d="M18.88 9.77 L19.85 8.38 L16.24 5.87 L15.27 7.26Z"/>
+  <path fill="#A9AFBF" d="M18.88 9.77 L19.85 8.38 L16.24 5.87 L15.27 7.26Z"/>
+  <path fill="none" stroke="#000000" stroke-opacity="0.6" stroke-width="0.7" stroke-linejoin="round" d="M19.85 8.38 L21.17 6.49 L17.55 3.98 L16.24 5.87ZM19.16 5.86A1.1 1.1 0 1 0 21.36 5.86A1.1 1.1 0 1 0 19.16 5.86ZM17.36 4.61A1.1 1.1 0 1 0 19.56 4.61A1.1 1.1 0 1 0 17.36 4.61ZM20.26 5.86 L20.89 4.96 L19.08 3.7 L18.46 4.61Z"/>
+  <path fill="#D6849B" d="M19.85 8.38 L21.17 6.49 L17.55 3.98 L16.24 5.87Z"/>
+  <path fill="#D6849B" d="M19.16 5.86A1.1 1.1 0 1 0 21.36 5.86A1.1 1.1 0 1 0 19.16 5.86Z"/>
+  <path fill="#D6849B" d="M17.36 4.61A1.1 1.1 0 1 0 19.56 4.61A1.1 1.1 0 1 0 17.36 4.61Z"/>
+  <path fill="#D6849B" d="M20.26 5.86 L20.89 4.96 L19.08 3.7 L18.46 4.61Z"/>
+</svg>

@@ -1,0 +1,80 @@
+---
+import { GITHUB_REPO, href } from '../lib/site';
+
+const links = [
+  { label: 'Modes', to: href('/#modes') },
+  { label: 'Architecture', to: href('/#architecture') },
+  { label: 'Install', to: href('/#install') },
+  { label: 'Android TV', to: href('/#tv') },
+  { label: 'FAQ', to: href('/#faq') },
+  { label: 'Docs', to: href('/docs/') },
+];
+---
+
+<header class="sticky top-0 z-50 border-b border-white/5 bg-obsidian/85 backdrop-blur-md">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <a href={href('/')} class="flex items-center gap-2.5 rounded-lg" aria-label="Jellyfin Browse Modes home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" class="shrink-0">
+        <rect x="2" y="2" width="12" height="12" rx="3" fill="#69a1c6"></rect>
+        <rect x="18" y="2" width="12" height="12" rx="3" fill="#d7bb75"></rect>
+        <rect x="2" y="18" width="12" height="12" rx="3" fill="#7fbb8e"></rect>
+        <rect x="18" y="18" width="12" height="12" rx="3" fill="#69a1c6" opacity="0.55"></rect>
+      </svg>
+      <span class="text-sm font-semibold tracking-tight text-ink sm:text-base">
+        Browse <span class="text-slateblue">Modes</span>
+      </span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
+      {
+        links.map((link) => (
+          <a
+            href={link.to}
+            class="rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-white/5 hover:text-ink"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <a
+        href={GITHUB_REPO}
+        rel="noopener noreferrer"
+        class="ml-2 inline-flex items-center gap-1.5 rounded-lg border border-slateblue/40 bg-slateblue/10 px-3 py-1.5 text-sm font-semibold text-slateblue transition-colors hover:bg-slateblue/20"
+      >
+        GitHub
+        <span aria-hidden="true">↗</span>
+      </a>
+    </nav>
+
+    <details class="relative md:hidden">
+      <summary class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 bg-panel px-3 py-2 text-sm font-medium text-ink">
+        Menu
+        <svg class="chev h-4 w-4 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </summary>
+      <nav
+        aria-label="Mobile"
+        class="absolute right-0 mt-2 flex w-56 flex-col rounded-xl border border-white/10 bg-panel p-2 shadow-2xl shadow-black/50"
+      >
+        {
+          links.map((link) => (
+            <a
+              href={link.to}
+              class="rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-white/5 hover:text-ink"
+            >
+              {link.label}
+            </a>
+          ))
+        }
+        <a
+          href={GITHUB_REPO}
+          rel="noopener noreferrer"
+          class="mt-1 rounded-lg border border-slateblue/40 bg-slateblue/10 px-3 py-2 text-sm font-semibold text-slateblue"
+        >
+          GitHub ↗
+        </a>
+      </nav>
+    </details>
+  </div>
+</header>

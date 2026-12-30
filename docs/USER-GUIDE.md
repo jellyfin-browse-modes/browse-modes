@@ -70,11 +70,18 @@ library view is left alone.
 |---|---|
 | Web browser | Automatically, once the server is updated |
 | Jellyfin **phone** app (Android) | Automatically, once the server is updated |
-| Jellyfin **TV** app (Android TV / Google TV) | Needs a custom app installed on the TV — see below |
+| Android TV / Google TV | **Jellyfinx TV** — an independent Android TV client ([jellyfinx-tv/builds](https://github.com/jellyfinx-tv/builds)) — see below |
 
 The phone app is really a web browser in disguise: it loads its screens from the server, so it
-picks up the change for free. The TV app is a completely separate piece of software that only
-asks the server for data and draws everything itself — which is why it needs its own install.
+picks up the change for free. Android TV is a completely separate native client that only asks
+the server for data and draws everything itself, which is why it needs its own install.
+
+**Jellyfinx TV** is the current Android TV client. It is an independent GPL-3.0 app (not part of
+the official Jellyfin project) that works with stock Jellyfin servers, and when the Browse Modes
+plugin is installed it natively integrates with the plugin's `/Discover/*` endpoints for the
+Browse Modes tile grid, ranked lists, pickers and people lists. The older patched
+`jellyfin-androidtv` v0.19.9 fork (and `patches/jellyfin-androidtv-browse-modes.patch`) is
+**historical and superseded** by Jellyfinx TV.
 
 The new tag-based discovery tiles (Mood, Story Themes, etc.) depend on items having TMDb keywords
 stored as Jellyfin tags, which comes automatically from the standard metadata scanners. No extra
@@ -189,13 +196,26 @@ Needs Node 24 or newer.
 
 ---
 
-## Part 2 — The TV app
+## Part 2 — Android TV with Jellyfinx TV
 
-You'll install a custom version of the Jellyfin TV app. It installs **alongside** your existing
-one — your normal Jellyfin app is untouched and keeps working. The new one appears as a separate
-icon.
+The Android TV client is **Jellyfinx TV** — an independent GPL-3.0 Jellyfin client for Android TV
+and Google TV. It replaces the old patched `jellyfin-androidtv` v0.19.9 fork (see
+[Historical Android TV fork](#historical-android-tv-fork) below).
 
-### Step 1: Turn on debugging on the TV
+Jellyfinx TV works with stock Jellyfin servers. With the Browse Modes plugin installed on your
+server it natively integrates with the plugin's `/Discover/*` endpoints, so you get the Browse
+Modes grid, ranked lists (Trending, Top Rated and the snapshot sources), pickers, people lists and
+More Like This recommendations. It is the **TV app that needs the plugin half of this project** —
+the web bundle is irrelevant to it.
+
+### Step 1: Download Jellyfinx TV
+
+Get the latest release from [jellyfinx-tv/builds](https://github.com/jellyfinx-tv/builds/releases/latest)
+(or the short link `avonwilliams.github.io/jellyfin-browse-modes/tv`, which redirects there).
+
+On the TV you can install it with Android's file manager or with ADB.
+
+### Step 2: Install with ADB (optional)
 
 On the television:
 
@@ -206,37 +226,22 @@ On the television:
 
 Note the TV's IP address from **Settings → Network & Internet**.
 
-### Step 2: Build the app
-
 ```bash
-cd Media-Apps/jellyfin-androidtv
-export JAVA_HOME=$PWD/../.toolchain/jdk-21.0.12+8
-export ANDROID_HOME=$PWD/../.toolchain/android-sdk
-./gradlew assembleDebug --no-daemon
-```
-
-First run takes around 8 minutes. After that, well under a minute.
-
-### Step 3: Connect and install
-
-```bash
-export PATH=$PWD/../.toolchain/android-sdk/platform-tools:$PATH
-
 adb connect <TV-IP>:5555
-adb install -r app/build/outputs/apk/debug/*.apk
+adb install -r jellyfinx-tv-<version>.apk
 ```
 
 **The TV will show a prompt** the first time — "Allow debugging from this computer?" Accept it,
 and tick *Always allow* so you don't have to repeat this. The install fails until you do.
 
-Expect `Success` when it finishes.
+If Play Protect rejects the install, see the [Jellyfinx TV install notes](https://github.com/jellyfinx-tv/builds#play-protect-blocks-the-install).
 
-### Step 4: Open it
+### Step 3: Open it
 
-There'll be a second Jellyfin icon on your TV. Open it, enter your server address (for example
-`http://<SERVER-IP>:8097`), and sign in. It keeps its own login, separate from the stock app.
+Open **Jellyfinx TV**, enter your server address (for example `http://<SERVER-IP>:8096`), and
+sign in. Click a Movies or TV library and you should see the Browse Modes grid.
 
-Click a Movies or TV library and you should see the tiles.
+Browse modes can be turned on or off per library in Jellyfinx TV's **Libraries** settings.
 
 ### If the TV can't be found
 
@@ -249,14 +254,21 @@ Click a Movies or TV library and you should see the tiles.
   ```
 - Still stuck? Re-check that Network debugging is still on. Some TVs reset it after an update.
 
+### Historical Android TV fork
+
+Earlier versions of this project shipped a patched fork of `jellyfin-androidtv` v0.19.9. That
+approach is **historical and superseded** by Jellyfinx TV. Its engineering notes remain in
+`docs/ANDROID-TV-*.md`, and the patch remains at
+`patches/jellyfin-androidtv-browse-modes.patch` for reference only — do not install that old APK.
+
 ---
 
 ## Turning it off
 
 If you'd rather go straight into the plain list again:
 
-**On TV** — inside a library, open the display preferences and untick **Browse modes**. Per
-library, so you can have tiles for Movies and not for TV.
+**On TV (Jellyfinx TV)** — open the app's **Libraries** settings and switch **Browse modes** off
+for the library. Per library, so you can have tiles for Movies and not for TV.
 
 **On web/phone** — set a specific landing view for the library in its settings, and the tile page
 is skipped.
@@ -289,5 +301,6 @@ your server standard was worth more than one tile.
 
 **Will this survive a Jellyfin update?**
 Partly. The **plugin** survives — it's a normal plugin and keeps working. The **web interface**
-does not: a Jellyfin update replaces the web folder, so you'd re-copy it afterwards. The **TV
-app** is unaffected by server updates but won't auto-update itself.
+does not: a Jellyfin update replaces the web folder, so you'd re-copy it afterwards. The **Android
+TV client** (Jellyfinx TV) is unaffected by server updates; it checks for its own updates at launch
+and from **Settings → About → Check for updates**.

@@ -14,12 +14,16 @@ this up next, human or model. Assume no memory of how it was built.
 
 ## 1. Shape of the system
 
-One plugin and two client forks. **The server itself is stock** — there is no forked server.
+One plugin and two clients. **The server itself is stock** — there is no forked server.
 
 ```
 plugin/                Server plugin, C#.  Custom /Discover API. Serves every client.
 jellyfin-web/          Web client, React.  Browser, desktop, and the Android PHONE app.
-jellyfin-androidtv/    TV client, Kotlin.  Android TV / Google TV only.
+                       (the project's fork lives in AvonWilliams/jellyfin-web)
+Jellyfinx TV           Current Android TV / Google TV client. Independent GPL-3.0 app:
+                       https://github.com/jellyfinx-tv/builds — not in this tree.
+jellyfin-androidtv/    HISTORICAL: old patched jellyfin-androidtv v0.19.9 fork,
+                       superseded by Jellyfinx TV. See §4.
 ```
 
 ### Why the server is a plugin but the UI is not
@@ -55,11 +59,13 @@ unsupported, and destroyed by every web-client update. Not a foundation to build
 |---|---|
 | Browser / desktop | stock server + plugin + forked web bundle |
 | Jellyfin **phone** app | same (it is a WebView over the bundle) |
-| Jellyfin **TV** app | stock server + plugin + APK — the web fork is irrelevant to it |
+| Android TV / Google TV | **Jellyfinx TV** ([jellyfinx-tv/builds](https://github.com/jellyfinx-tv/builds)) — independent GPL-3.0 app; the web fork is irrelevant to it |
 
-Only **Trending** and **Top Rated** actually call the plugin. Every other tile is a plain sort or
-filter that stock Jellyfin already answers, so an APK without the plugin still works —
-`DiscoverFragment` catches the failed fetch and shows its empty-state message.
+Jellyfinx TV works on stock Jellyfin servers without the plugin: the ranked sections are hidden
+and libraries open as plain grids. When the Browse Modes plugin is installed it natively
+integrates with the plugin's `/Discover/*` endpoints (ranked lists, sources, counts, people,
+More Like This). The older patched `jellyfin-androidtv` v0.19.9 fork handled only Trending and
+Top Rated and is historical/superseded (§4).
 
 ### Why there are two client implementations
 
@@ -67,10 +73,20 @@ filter that stock Jellyfin already answers, so an APK without the plugin still w
 (overridable with `--webdir`). The Android **phone** app (`Jellyfin Android`, app id
 `org.jellyfin.mobile`) is a WebView over that bundle, so it inherits web changes with no work.
 
-The Android **TV** app (`Jellyfin Android TV`, app id `org.jellyfin.androidtv`) is native
-Leanback/Compose. It talks only to the REST API. **No change to `jellyfin-web` can ever appear on
-it.** That is the single most important fact here; it was the original bug report ("works on
-mobile and web, not on the TV client").
+The Android **TV** client is **Jellyfinx TV** (package `org.jellyfinx.tv`), an independent
+GPL-3.0 app maintained at [jellyfinx-tv/builds](https://github.com/jellyfinx-tv/builds) (signed
+release builds and source archives). It is native and talks only to the Jellyfin REST API.
+**No change to `jellyfin-web` can ever appear on it.** That is the single most important fact
+here; it was the original bug report ("works on mobile and web, not on the TV client").
+
+Jellyfinx TV natively integrates with the Browse Modes plugin's `/Discover/*` endpoints when the
+plugin is installed, and works on stock Jellyfin servers without the plugin (the ranked sections
+are hidden and libraries open as plain grids).
+
+> **Historical.** The original Android TV client was a patched fork of `jellyfin-androidtv`
+> v0.19.9 (`org.jellyfin.androidtv`), built from `patches/jellyfin-androidtv-browse-modes.patch`.
+> That fork is **superseded** by Jellyfinx TV; §4 and the TV columns of §5 describe it for
+> historical reference only.
 
 A related trap: even a *web-based* TV client would not have shown the tiles. `LayoutMode.Tv` is
 listed in `LegacyLayoutModes` (`src/constants/layoutMode.ts`), so `layoutManager.modern` is false
@@ -88,7 +104,8 @@ ORDER BY DateLastActivity DESC;
 ```
 
 `Jellyfin Web` = the bundle. `Jellyfin Android` = phone WebView (also the bundle).
-`Jellyfin Android TV` = native, needs the APK.
+Jellyfinx TV is native and reports its own app name (`Jellyfinx`); the old patched fork appeared
+as `Jellyfin Android TV` (historical).
 
 ---
 
@@ -110,6 +127,8 @@ updates.
 
 ### 2.2 Endpoints
 
+Ranked lists (return `DiscoverRankedResult`: local items + optional missing-title stubs):
+
 ```
 GET /Discover/Trending/Movies
 GET /Discover/Trending/Shows
@@ -117,12 +136,27 @@ GET /Discover/TopRated/Movies
 GET /Discover/TopRated/Shows
 ```
 
-Query parameters: `userId`, `parentId`, `fields` (comma-delimited), `limit` (default 24),
-`weekly` (default true, trending only). Returns `QueryResult<BaseItemDto>`.
+Supporting endpoints:
+
+```
+GET /Discover/SourceLists              Stored ranked source lists (admin view, no library matching)
+GET /Discover/Posters/{key}            Cached source poster image (anonymous)
+GET /Discover/Studios                  Studios extracted from item metadata
+GET /Discover/StudioCounts             Studio name -> item count (24h cache)
+GET /Discover/Counts                   Picker counts (type=genre|rating|tag|decade|year|studio|person|personitems)
+GET /Discover/TileLayout               Deprecated; always returns an empty list
+GET /Discover/People                   Paged, sorted People index (kind=Actor|Director|Writer)
+GET /Discover/Similar/{itemId}         Movies + shows recommendations for an item
+```
+
+Query parameters for the ranked lists: `userId`, `parentId`, `fields` (comma-delimited),
+`limit` (default 24), `source` (default `tmdb`).
 
 Maps TMDb ids onto local items via `InternalItemsQuery.HasAnyProviderIds`, preserves TMDb's
 ordering, and **writes each item's position in the TMDb list into `IndexNumber`** (1-based). That
-is what both clients render as the rank badge.
+is what both clients render as the rank badge. `/Discover/Similar/{itemId}` blends TMDb viewer
+recommendations, TMDb similar titles and keywords (when a TMDb key is configured) with
+full-library cross-type scoring; episodes and seasons anchor on their parent series.
 
 > The number is the item's absolute position in TMDb's global ranking, not its position within
 > your results. A badge reading `28` means "28th most trending film worldwide, and you own it".
@@ -182,13 +216,17 @@ in plugin settings. Keys are free. Without one, `TmdbDiscoverClient` returns emp
 scheduled task logs and skips — Trending and Top Rated come up empty, and nothing else is
 affected.
 
-### 2.7 Scheduled task
+### 2.7 Scheduled tasks
 
-Appears in Dashboard → Scheduled Tasks as "Refresh TMDb discover lists". Two triggers:
+All appear in Dashboard → Scheduled Tasks:
 
-- `StartupTrigger` — the cache is in-memory and does not survive a restart.
-- `IntervalTrigger` every **4 hours** — deliberately shorter than the 6 hour cache expiry, so a
-  live entry is replaced rather than lapsing and leaving a user waiting on a cold fetch.
+| Task | Triggers |
+|---|---|
+| BM: Refresh TMDb discover lists | Startup; every 4 hours — deliberately shorter than the 6 hour cache expiry |
+| BM: Refresh snapshot source lists | Startup; daily — downloads IMDb, Netflix, Letterboxd and Rotten Tomatoes ranked lists |
+| BM: Refresh studio item counts | Startup; every 24 hours |
+| BM: Refresh browse mode counts | Startup; every 24 hours — picker counts and the people index per library |
+| BM: Clean up cached source posters | Startup; daily — removes posters not served for two months |
 
 No registration is needed; `ApplicationHost` discovers `IScheduledTask` implementations in plugin
 assemblies automatically.
@@ -278,7 +316,15 @@ Age Rating `#9CCC65`.
 
 ---
 
-## 4. Android TV client (`jellyfin-androidtv/`, tag `v0.19.9`)
+## 4. Android TV client — HISTORICAL (`jellyfin-androidtv/` fork, tag `v0.19.9`)
+
+> **Superseded.** The current Android TV client is **Jellyfinx TV**
+> ([jellyfinx-tv/builds](https://github.com/jellyfinx-tv/builds)), an independent GPL-3.0 app
+> that natively integrates with the Browse Modes `/Discover/*` endpoints when the plugin is
+> installed and also works on stock Jellyfin servers without it. The patched
+> `jellyfin-androidtv` v0.19.9 fork described in this section, and
+> `patches/jellyfin-androidtv-browse-modes.patch`, are **historical and superseded**. This section
+> is kept for reference only.
 
 The tag matches the app version that was already installed on the TV.
 
@@ -438,6 +484,9 @@ last column. Tiles are **200 x 112dp**. Keep that budget in mind for any grid wo
 
 ## 5. Tile inventory
 
+> The **TV** column below describes the historical `jellyfin-androidtv` v0.19.9 fork
+> (superseded by Jellyfinx TV). See the Jellyfinx TV project for its current tile set.
+
 | Tile | Web | TV | Backing |
 |---|:--:|:--:|---|
 | All | ✅ | ✅ | plain grid |
@@ -501,7 +550,7 @@ the time of writing.
 
 ```
 patches/jellyfin-web-browse-modes.patch        ~1060 lines
-patches/jellyfin-androidtv-browse-modes.patch  ~1100 lines
+patches/jellyfin-androidtv-browse-modes.patch  ~1100 lines  HISTORICAL — superseded by Jellyfinx TV
 ```
 
 ### 7.1 Web client
@@ -520,7 +569,15 @@ rather than refusing the whole patch. Use `git apply --check` first for a dry ru
 If it applies cleanly, rebuild and you are done. If not, §7.4 lists the places most likely to
 have moved.
 
-### 7.2 Android TV client
+### 7.2 Android TV client — HISTORICAL
+
+> **Superseded.** The current Android TV client is **Jellyfinx TV**
+> ([jellyfinx-tv/builds](https://github.com/jellyfinx-tv/builds)), an independent GPL-3.0 app.
+> Do not patch upstream `jellyfin-androidtv`; use Jellyfinx TV releases (or its published source
+> archive) instead. `patches/jellyfin-androidtv-browse-modes.patch` and the steps below describe
+> the old patched `jellyfin-androidtv` v0.19.9 fork and are kept for historical reference only.
+
+Historical steps for the old fork:
 
 ```bash
 git clone https://github.com/jellyfin/jellyfin-androidtv.git
@@ -561,13 +618,13 @@ Ranked by how exposed each is to upstream churn.
 | Risk | Location | What to re-check |
 |---|---|---|
 | High | `appRouter.js` `showItem` | Web's router is actively refactored. The hook must stay before the `isModernLayout` branch and keep the `!options.section` guard. |
-| High | `ItemLauncher.getUserViewDestination` | The MOVIES/TVSHOWS branch must return `browseModes(...)` ahead of the smart-screen check. |
+| High | `ItemLauncher.getUserViewDestination` (historical TV fork only) | The MOVIES/TVSHOWS branch must return `browseModes(...)` ahead of the smart-screen check. Superseded by Jellyfinx TV. |
 | Low | The plugin (§7.3) | Ordinary source, not a patch. Only package versions and `targetAbi` normally need bumping. |
 | Medium | `useFetchItems.ts` `enabled` allowlist | New view types silently hang as an infinite spinner (§3.8). |
-| Medium | `EnhancedBrowseFragment:276` eager `Retrieve()` | If upstream makes rows lazy, the two-step studios flow (§4.7) could be simplified back. |
-| Medium | `view_card_legacy_image.xml` | The `rankIndicator` block must stay a sibling of `watchedIndicator` inside the same RelativeLayout. |
-| Low | `browsemodes/` package | Self-contained; only breaks if SDK signatures change. |
-| Low | Reused drawables (§4.8) | An icon could be renamed or dropped upstream. Build failure is obvious and the fix trivial. |
+| Medium | `EnhancedBrowseFragment:276` eager `Retrieve()` (historical TV fork only) | If upstream makes rows lazy, the two-step studios flow (§4.7) could be simplified back. Superseded by Jellyfinx TV. |
+| Medium | `view_card_legacy_image.xml` (historical TV fork only) | The `rankIndicator` block must stay a sibling of `watchedIndicator` inside the same RelativeLayout. Superseded by Jellyfinx TV. |
+| Low | `browsemodes/` package (historical TV fork only) | Self-contained; only breaks if SDK signatures change. Superseded by Jellyfinx TV. |
+| Low | Reused drawables (§4.8, historical TV fork only) | An icon could be renamed or dropped upstream. Superseded by Jellyfinx TV. |
 
 ### 7.5 Verifying a port
 
@@ -577,16 +634,18 @@ In this order — each step isolates a different layer:
    with items, the server port is good.
 2. **Web.** `npx tsc --noEmit` then `npx eslint <changed files>`, then build. Hard-refresh the
    browser (§3.8) and open a movie library.
-3. **Android TV.** `./gradlew assembleDebug`, install, then `adb exec-out screencap` (§9).
-   Check the tile grid, then open Trending — it exercises the raw request path, which is the most
-   fragile part.
+3. **Android TV (Jellyfinx TV).** Build from the Jellyfinx TV source archive (or install a signed
+   release from [jellyfinx-tv/builds](https://github.com/jellyfinx-tv/builds/releases/latest)),
+   then `adb exec-out screencap` (§9). Check the tile grid, then open Trending — it exercises the
+   `/Discover/*` request path, which is the most fragile part. (The old fork's
+   `./gradlew assembleDebug` step is historical.)
 
 ### 7.6 Regenerating the patches
 
 After making further changes:
 
 ```bash
-cd jellyfin-web            # or jellyfin-androidtv
+cd jellyfin-web            # jellyfin-androidtv only for the historical fork patch
 git add -N .
 git diff --binary > ../patches/jellyfin-web-browse-modes.patch
 git reset
@@ -615,7 +674,10 @@ cd jellyfin-web
 export PATH=$PWD/../.toolchain/node-v24.11.0-linux-x64/bin:$PATH   # any Node >= 24.11
 npm ci && npm run build:production          # ~46s -> dist/
 
-# Android TV
+# Android TV — Jellyfinx TV (independent project; not in this repository)
+# Install a signed release from https://github.com/jellyfinx-tv/builds/releases/latest,
+# or build from the matching source archive it publishes.
+# Historical old fork (superseded):
 cd jellyfin-androidtv
 export JAVA_HOME=$PWD/../.toolchain/jdk-21.0.12+8
 export ANDROID_HOME=$PWD/../.toolchain/android-sdk
@@ -663,14 +725,18 @@ docker logs jellyfin-test 2>&1 | grep -E "Loaded plugin: Browse Modes|Refresh TM
 
 ### TV over adb
 
+The current Android TV client is **Jellyfinx TV** ([jellyfinx-tv/builds](https://github.com/jellyfinx-tv/builds)).
 With network ADB enabled on the TV (Settings -> Device Preferences -> About -> tap Build 7x,
 then Developer options -> Network debugging):
 
 ```bash
-export PATH=.toolchain/android-sdk/platform-tools:$PATH
 adb connect <TV-IP>:5555
-adb install -r jellyfin-androidtv/app/build/outputs/apk/debug/*.apk
+adb install -r jellyfinx-tv-<version>.apk
 ```
+
+Jellyfinx TV release APKs are ARM-only (`armeabi-v7a`, `arm64-v8a`) and signed with the project
+release key. The old fork's debug APK (`jellyfin-androidtv/app/build/outputs/apk/debug/*.apk`,
+`org.jellyfin.androidtv.debug`) is historical.
 
 - It answers **only on 5555**; a plain ping sweep misses it. `nmap -p 5555 --open <YOUR-SUBNET>.0/24`
   finds it.
@@ -681,8 +747,10 @@ adb install -r jellyfin-androidtv/app/build/outputs/apk/debug/*.apk
   fwmark to `nordtun`, so `adb` and `ping` fail even though the link is physically up (ARP still
   resolves). Symptom: `ip route get <TV-IP>` shows `dev nordtun`. Fix: `nordvpn disconnect` (or
   split-tunnel the TV's subnet) before sideloading; reconnect when done.
-- Debug builds carry `applicationIdSuffix = ".debug"`, so they install *beside* the stock app as
-  `org.jellyfin.androidtv.debug` and never disturb it. A release build would replace it.
+- Historical old fork: debug builds carried `applicationIdSuffix = ".debug"`, installing beside
+  the stock app as `org.jellyfin.androidtv.debug`. Jellyfinx TV uses its own package
+  (`org.jellyfinx.tv`) and release APKs are signed with the project release key — do not install
+  a build signed with a different key over an existing installation.
 - Driving the UI with `adb shell input keyevent` works, but `KEYCODE_BACK` exits the app rather
   than merely dismissing the on-screen keyboard.
 - `adb exec-out screencap -p > shot.png` is the fastest way to actually verify a UI change.
@@ -691,14 +759,15 @@ adb install -r jellyfin-androidtv/app/build/outputs/apk/debug/*.apk
 
 ```bash
 TOKEN=$(python3 -c "import sqlite3;print(list(sqlite3.connect('jellyfin.db').execute(
-  \"SELECT AccessToken FROM Devices WHERE AppName LIKE '%Android TV%' LIMIT 1\"))[0][0])")
+  \"SELECT AccessToken FROM Devices WHERE AppName LIKE '%Jellyfinx%' OR AppName LIKE '%Android TV%' LIMIT 1\"))[0][0])")
 curl -s -H "Authorization: MediaBrowser Token=\"$TOKEN\"" \
   "http://localhost:8097/Discover/Trending/Movies?parentId=<libraryId>&limit=60"
 ```
 
-All four Discover endpoints, `/Studios`, and studio-filtered `/Items` were confirmed this way
-before any client work — worth repeating first when something looks broken, to establish whether
-the fault is client-side or API-side.
+The Discover endpoints, `/Studios`, and studio-filtered `/Items` were confirmed this way before
+any client work — worth repeating first when something looks broken, to establish whether the
+fault is client-side or API-side. (The Jellyfinx TV client also calls `/Discover/Counts`,
+`/Discover/SourceLists`, `/Discover/People` and `/Discover/Similar/{itemId}`.)
 
 ---
 

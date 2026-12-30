@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="bm-title bm-desc">
+  <title id="bm-title">Jellyfin Browse Modes</title>
+  <desc id="bm-desc">Discovery-first browsing for Jellyfin Movies and TV libraries: Trending, Top Rated, New Releases, Just Added, Random, and tag-based moods, themes, people and sources. Independent project, not affiliated with Jellyfin.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c0e14"/>
+      <stop offset="1" stop-color="#131722"/>
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#69A1C6" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#69A1C6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowGold" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#D7BB75" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#D7BB75" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowSage" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7FBB8E" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#7FBB8E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#69A1C6"/>
+      <stop offset="0.5" stop-color="#D7BB75"/>
+      <stop offset="1" stop-color="#7FBB8E"/>
+    </linearGradient>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a2030" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#121620" stop-opacity="0.95"/>
+    </linearGradient>
+    <clipPath id="cardClip">
+      <rect x="0" y="0" width="1280" height="320" rx="0"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <rect width="1280" height="320" fill="url(#bg)"/>
+    <circle cx="1010" cy="60" r="260" fill="url(#glowBlue)"/>
+    <circle cx="1200" cy="280" r="220" fill="url(#glowGold)"/>
+    <circle cx="760" cy="300" r="200" fill="url(#glowSage)"/>
+
+    <!-- film-strip perforation rail -->
+    <g fill="#69A1C6" opacity="0.12">
+      <rect x="0" y="26" width="8" height="18" rx="2"/>
+      <rect x="0" y="76" width="8" height="18" rx="2"/>
+      <rect x="0" y="126" width="8" height="18" rx="2"/>
+      <rect x="0" y="176" width="8" height="18" rx="2"/>
+      <rect x="0" y="226" width="8" height="18" rx="2"/>
+      <rect x="0" y="276" width="8" height="18" rx="2"/>
+    </g>
+
+    <!-- left: wordmark & text -->
+    <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+      <rect x="72" y="62" width="10" height="10" rx="2" fill="#7FBB8E"/>
+      <text x="92" y="72" font-size="15" font-weight="600" letter-spacing="2.4" fill="#69A1C6">JELLYFIN PLUGIN · WEB CLIENT · ANDROID TV</text>
+
+      <text x="72" y="142" font-size="54" font-weight="700" letter-spacing="-0.8" fill="#F4F1E8">Jellyfin <tspan fill="#69A1C6">Browse</tspan> <tspan fill="#D7BB75">Modes</tspan></text>
+
+      <text x="72" y="188" font-size="23" font-weight="400" fill="#C6CCD8">Discovery-first browsing for your Movies &amp; TV libraries.</text>
+      <text x="72" y="220" font-size="16" font-weight="400" fill="#8D96A8">Trending · Top Rated · Mood &amp; Themes · People · Ranked sources — all narrowed to what you own.</text>
+
+      <rect x="72" y="252" width="744" height="3" rx="1.5" fill="url(#rule)" opacity="0.85"/>
+
+      <text x="72" y="286" font-size="13" font-weight="500" letter-spacing="0.4" fill="#7E8798">Independent project · MIT plugin &amp; installer · Not affiliated with the Jellyfin project</text>
+    </g>
+
+    <!-- right: browse-mode tile grid -->
+    <g transform="translate(880 44)">
+      <!-- 3 x 2 tiles -->
+      <g>
+        <rect x="0" y="0" width="112" height="104" rx="14" fill="url(#cardBg)" stroke="#69A1C6" stroke-opacity="0.35"/>
+        <!-- All: 2x2 grid -->
+        <g fill="#B0BEC5">
+          <rect x="40" y="24" width="12" height="12" rx="2.5"/>
+          <rect x="60" y="24" width="12" height="12" rx="2.5"/>
+          <rect x="40" y="44" width="12" height="12" rx="2.5"/>
+          <rect x="60" y="44" width="12" height="12" rx="2.5"/>
+        </g>
+        <text x="56" y="84" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#D8DEE8">All</text>
+      </g>
+      <g transform="translate(124 0)">
+        <rect x="0" y="0" width="112" height="104" rx="14" fill="url(#cardBg)" stroke="#7FBB8E" stroke-opacity="0.40"/>
+        <g fill="#7FBB8E">
+          <rect x="36" y="54" width="9" height="16" rx="2"/>
+          <rect x="51" y="42" width="9" height="28" rx="2"/>
+          <rect x="66" y="30" width="9" height="40" rx="2"/>
+        </g>
+        <path d="M34 40 L50 30 L64 26 L78 14" fill="none" stroke="#7FBB8E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M70 13 L79 13 L78 22" fill="none" stroke="#7FBB8E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="56" y="84" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#D8DEE8">Trending</text>
+      </g>
+      <g transform="translate(248 0)">
+        <rect x="0" y="0" width="112" height="104" rx="14" fill="url(#cardBg)" stroke="#D7BB75" stroke-opacity="0.42"/>
+        <circle cx="56" cy="44" r="20" fill="none" stroke="#D7BB75" stroke-width="3.5"/>
+        <path d="M56 32 L59.2 40.2 L68 40.8 L61.2 46.4 L63.4 55 L56 50.2 L48.6 55 L50.8 46.4 L44 40.8 L52.8 40.2 Z" fill="#D7BB75"/>
+        <text x="56" y="84" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#D8DEE8">Top Rated</text>
+      </g>
+
+      <g transform="translate(0 120)">
+        <rect x="0" y="0" width="112" height="104" rx="14" fill="url(#cardBg)" stroke="#69A1C6" stroke-opacity="0.35"/>
+        <rect x="34" y="38" width="44" height="30" rx="4" fill="none" stroke="#69A1C6" stroke-width="3.5"/>
+        <path d="M40 36 L44 28 L68 28 L72 36" fill="none" stroke="#69A1C6" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M66 24 L72 24 L72 30" fill="none" stroke="#D7BB75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="56" y="84" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#D8DEE8">New Releases</text>
+      </g>
+      <g transform="translate(124 120)">
+        <rect x="0" y="0" width="112" height="104" rx="14" fill="url(#cardBg)" stroke="#7FBB8E" stroke-opacity="0.35"/>
+        <circle cx="56" cy="46" r="17" fill="none" stroke="#7FBB8E" stroke-width="3.5"/>
+        <path d="M56 35 L56 46 L64 51" fill="none" stroke="#7FBB8E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="56" y="84" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#D8DEE8">Just Added</text>
+      </g>
+      <g transform="translate(248 120)">
+        <rect x="0" y="0" width="112" height="104" rx="14" fill="url(#cardBg)" stroke="#D7BB75" stroke-opacity="0.35"/>
+        <g fill="none" stroke="#D7BB75" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M36 34 L58 56 M58 34 L36 56"/>
+          <path d="M58 50 L76 50 L69 43 M58 56 L76 56 L69 63"/>
+          <path d="M36 46 L54 46 L47 39"/>
+        </g>
+        <text x="56" y="84" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#D8DEE8">Random</text>
+      </g>
+    </g>
+  </g>
+</svg>

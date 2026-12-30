@@ -1,7 +1,14 @@
 # Browse Modes
 
-A Jellyfin plugin and client patches that replace the default alphabetical library view
+A Jellyfin plugin and client UIs that replace the default alphabetical library view
 with a discovery-focused tile grid. Each tile is a different way into the library.
+
+The **plugin** runs on a stock Jellyfin server. The **web client** is a fork of `jellyfin-web`.
+The current Android TV client is **Jellyfinx TV** ([jellyfinx-tv/builds](https://github.com/jellyfinx-tv/builds)),
+an independent GPL-3.0 app that natively integrates with the plugin's `/Discover/*` endpoints when
+the plugin is installed and also works on stock Jellyfin servers without it. The old patched
+`jellyfin-androidtv` v0.19.9 fork (`patches/jellyfin-androidtv-browse-modes.patch`) is historical
+and superseded.
 
 ## Language
 
@@ -86,12 +93,12 @@ _Avoid_: Recently Played, history, continue watching
 - **Discover** modes (Trending, Top Rated) require the plugin and a configured TMDb API key; every other browse mode works without the plugin.
 - **Showcase** opens a multi-level **showcase category** grid. Categories with children push deeper onto the navigation stack; leaf categories delegate to the existing **browse mode** navigation. **Studio** is wired up today; the rest are **placeholders**.
 - **Mood** and **Story Themes** are backed by Jellyfin tags — the browse mode filters items by the selected tag.
-- The plugin runs on the server and provides the **Discover** endpoints. The tile grid runs in the web and Android TV clients, which are patched forks of upstream Jellyfin.
+- The plugin runs on the server and provides the **Discover** endpoints. The tile grid runs in the web client (a `jellyfin-web` fork) and on Android TV in **Jellyfinx TV**, an independent GPL-3.0 Android TV client that consumes the plugin's `/Discover/*` endpoints when the plugin is present and falls back to plain grids without it. The old patched `jellyfin-androidtv` v0.19.9 fork is historical and superseded.
 
 ## Example dialogue
 
 > **Dev:** "When a user clicks Trending, what happens if the plugin isn't installed or the API key is empty?"
-> **Domain expert:** "The Discover endpoint returns an empty list, and the library view shows the empty-state message. The tile still appears — we don't hide it — because the presence of tiles shouldn't flicker based on plugin health. The Android TV client handles this the same way: `DiscoverFragment` catches the failed fetch and shows the empty state."
+> **Domain expert:** "The Discover endpoint returns an empty list, and the library view shows the empty-state message. The tile still appears — we don't hide it — because the presence of tiles shouldn't flicker based on plugin health. Jellyfinx TV handles this the same way: it catches the failed fetch and shows the empty state, and without the plugin its ranked sections are hidden while libraries open as plain grids."
 >
 > **Dev:** "What's the difference between a browse mode with a picker and one with a view?"
 > **Domain expert:** "A picker mode like Decades shows a secondary tile grid first — pick a decade, then see items. A view mode like Genres opens an existing library tab directly — no intermediate step. They're mutually exclusive: a mode can't have both."

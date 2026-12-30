@@ -11,3 +11,7 @@ nuget.config
 # OS
 .DS_Store
 Thumbs.db
+
+# Static site (site/)
+site/node_modules/
+site/.astro/

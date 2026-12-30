@@ -1,0 +1,67 @@
+---
+import {
+  GITHUB_REPO,
+  INSTALLER_URL,
+  JELLYFINX_TV,
+  MANIFEST_URL,
+  RELEASES_URL,
+  WEB_FORK,
+  href,
+} from '../lib/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-white/5 bg-obsidian-2/70">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <div class="grid gap-10 md:grid-cols-4">
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-2.5">
+          <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+            <rect x="2" y="2" width="12" height="12" rx="3" fill="#69a1c6"></rect>
+            <rect x="18" y="2" width="12" height="12" rx="3" fill="#d7bb75"></rect>
+            <rect x="2" y="18" width="12" height="12" rx="3" fill="#7fbb8e"></rect>
+            <rect x="18" y="18" width="12" height="12" rx="3" fill="#69a1c6" opacity="0.55"></rect>
+          </svg>
+          <span class="font-semibold tracking-tight">Jellyfin Browse Modes</span>
+        </div>
+        <p class="mt-4 max-w-md text-sm leading-relaxed text-muted">
+          Discovery-first browsing for Jellyfin Movies &amp; TV libraries: a stock-server plugin,
+          a web client, and native Android TV integration.
+        </p>
+        <p class="mt-4 max-w-md text-xs leading-relaxed text-muted/80">
+          Independent community project. Not affiliated with, sponsored by, or endorsed by the
+          Jellyfin project. Jellyfin is a trademark of its respective owners.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="text-xs font-semibold uppercase tracking-widest text-slateblue">Project</h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li><a class="text-muted transition-colors hover:text-ink" href={href('/docs/')}>Documentation</a></li>
+          <li><a class="text-muted transition-colors hover:text-ink" href={RELEASES_URL} rel="noopener noreferrer">Latest release ↗</a></li>
+          <li><a class="text-muted transition-colors hover:text-ink" href={GITHUB_REPO} rel="noopener noreferrer">GitHub repository ↗</a></li>
+          <li><a class="text-muted transition-colors hover:text-ink" href={INSTALLER_URL} rel="noopener noreferrer">Installer script ↗</a></li>
+          <li><a class="text-muted transition-colors hover:text-ink" href={MANIFEST_URL}>Plugin manifest</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="text-xs font-semibold uppercase tracking-widest text-gold">Related</h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li><a class="text-muted transition-colors hover:text-ink" href={JELLYFINX_TV} rel="noopener noreferrer">Jellyfinx TV (Android TV) ↗</a></li>
+          <li><a class="text-muted transition-colors hover:text-ink" href={WEB_FORK} rel="noopener noreferrer">jellyfin-web fork ↗</a></li>
+          <li><a class="text-muted transition-colors hover:text-ink" href="https://jellyfin.org" rel="noopener noreferrer">Jellyfin ↗</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col gap-2 border-t border-white/5 pt-6 text-xs text-muted/80 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} Avon Williams. Plugin and installer under MIT; web client fork and Jellyfinx TV under GPL-3.0.</p>
+      <p class="inline-flex items-center gap-2">
+        <span class="inline-block h-2 w-2 rounded-full bg-sage"></span>
+        Server stays stock Jellyfin
+      </p>
+    </div>
+  </div>
+</footer>

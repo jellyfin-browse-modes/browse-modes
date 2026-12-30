@@ -1,516 +1,471 @@
-# Jellyfin Browse Modes
+<p align="center">
+  <img src=".github/assets/banner.svg" alt="Jellyfin Browse Modes — discovery-first browsing for your Jellyfin Movies and TV libraries" width="1280">
+</p>
 
-Open a Movies or TV library in Jellyfin and you land in one long alphabetical list. Fine if you
-know what you want; not much help if you don't.
+<h1 align="center">Jellyfin Browse Modes</h1>
 
-Browse Modes puts a menu in front of that list — a grid of tiles, each a different way in:
-**Trending**, **Top Rated**, **Mood**, **Genres**, **Story Themes**, **Worlds**, **Hidden Gems**,
-**Just Added**, **Random**, and more. Tag-based discovery categories show stacked poster shelves
-with sort, shuffle, and grid/shelf toggle controls.
+<p align="center">
+  <strong>Discovery-first browsing for Jellyfin Movies &amp; TV libraries — a real server plugin, a web client, and Android TV integration.</strong>
+</p>
 
-Nothing is hidden. The first tile, **All**, is the ordinary list exactly as it was.
+<p align="center">
+  <a href="https://github.com/AvonWilliams/jellyfin-browse-modes/releases/latest"><img src="https://img.shields.io/github/v/release/AvonWilliams/jellyfin-browse-modes?style=flat-square&color=D7BB75" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-7FBB8E?style=flat-square" alt="License: MIT"></a>
+  <a href="#compatibility"><img src="https://img.shields.io/badge/Jellyfin-12.2%20%E2%80%93%2012.4-69A1C6?style=flat-square" alt="Jellyfin 12.2–12.4"></a>
+</p>
 
-**Contents:** [What you need](#what-you-need) · [Install](#install) ·
-[Automatic updates](#automatic-updates-optional) · [Troubleshooting](#troubleshooting) ·
-[Documentation](#documentation) · [Compatibility](#compatibility)
+> **Independent project.** Jellyfin Browse Modes is a community plugin and client project. It is
+> not affiliated with, sponsored by, or endorsed by the Jellyfin project. Jellyfin is a trademark
+> of its respective owners.
+
+Open a Movies or TV library in stock Jellyfin and you land in one long alphabetical list. Fine if
+you already know what you want; not much help if you don't. Browse Modes puts a grid of tiles in
+front of that list, each one a different way in — **Trending**, **Top Rated**, **New Releases**,
+**Just Added**, **Random**, and four groups of deeper discovery (Categories, Mood & Themes,
+People, Discover). Nothing is hidden: the first tile, **All**, is the ordinary library list
+exactly as it was.
+
+What makes it different from stock Jellyfin browsing:
+
+- **Curated discovery into your own library.** Ranked lists (TMDb live, plus IMDb, Netflix,
+  Letterboxd and Rotten Tomatoes snapshot lists) are narrowed to the titles you actually own, and
+  keep each title's rank badge. Optional "missing" stubs show wanted titles that are not in your
+  library yet — they are display-only and never written to your library.
+- **Tag-based discovery with a curated taxonomy.** Mood, Story Themes, Plot Elements, Worlds and
+  Styles are powered by thousands of TMDb keywords intersected with the tags already on your
+  library items. No extra metadata scanner is needed.
+- **Server stays stock.** Everything server-side is an ordinary Jellyfin plugin with `/Discover/*`
+  endpoints and scheduled tasks. There is no forked Jellyfin server.
+- **Clients that fit how Jellyfin works.** The web client is a `jellyfin-web` fork (browsers,
+  desktop, and the Android phone app, which is a WebView over the server's web bundle). Android TV
+  is handled by **Jellyfinx TV**, an independent native Android TV client.
+
+**Contents:** [What you need](#what-you-need) · [Browsing modes](#browsing-modes-showcase) ·
+[Install](#quickstart--installation) · [Architecture & API](#architecture--api) ·
+[Compatibility](#compatibility) · [Troubleshooting & FAQ](#troubleshooting--faq) ·
+[Documentation](#documentation) · [License](#license)
 
 ---
 
 ## What you need
 
-Browse Modes has two halves, because Jellyfin clients do not share a UI layer.
+Browse Modes has three pieces because Jellyfin clients do not share a UI layer. Your Jellyfin
+server itself stays **completely stock** — there is no custom server build.
 
 | Piece | What it is | Needed for |
 |---|---|---|
-| **Browse Modes plugin** | Installs into stock Jellyfin from a repository URL | Trending and Top Rated on every client |
-| **Web client build** | A patched `jellyfin-web` bundle | Tiles in the browser and the Jellyfin **phone** app |
-| **Android TV app** | A patched APK, installs beside the official app | Tiles on the **television** |
-
-Your Jellyfin server itself stays **completely stock** — there is no custom server build.
+| **Browse Modes plugin** | A Jellyfin plugin installed from the repository URL below | Server-side `/Discover/*` endpoints, ranked lists, counts, people index and recommendations on every client |
+| **Web client bundle** | A patched `jellyfin-web` bundle matching your Jellyfin version | The Browse Modes tile grid in web browsers, desktop, and the Jellyfin **phone** app |
+| **Jellyfinx TV** | An independent GPL-3.0 Android TV client — [jellyfinx-tv/builds](https://github.com/jellyfinx-tv/builds) | Android TV / Google TV. Works on stock Jellyfin servers and natively integrates with the plugin's `/Discover/*` endpoints when the plugin is installed |
 
 Pick the clients you care about:
 
-- **Browser / phone only** → plugin + web build
-- **TV only** → plugin + APK
+- **Browser / phone** → plugin + web bundle
+- **Android TV** → plugin + Jellyfinx TV
 - **Everything** → all three
 
-> The Jellyfin phone app is a WebView over the server's web bundle, so it inherits the web build
-> automatically. The Android TV app is native and shares nothing with it, which is why it needs
-> its own install.
+> The Jellyfin phone app is a WebView over the server's web bundle, so it inherits the web bundle
+> automatically. Android TV is a separate native client, which is why it uses Jellyfinx TV.
+> Jellyfinx TV is a separate project from this repository and from the Jellyfin team.
 
-## Install
+---
 
-- [Versions and compatibility](#versions-and-compatibility)
-- [Quick install with the script](#quick-install-with-the-script)
-- [What the script does to your server](#what-the-script-does-to-your-server)
-- [Automatic updates (optional)](#automatic-updates-optional)
-- [Manual install](#manual-install)
-- [Troubleshooting](#troubleshooting)
+## Browsing modes showcase
 
-### Versions and compatibility
+Every Movies and TV library opens on a grid of tiles: the **6 primary modes** for quick access,
+then the **4 meta groups** for browsing deeper. TV libraries swap Studios for Networks and omit
+Critics' Picks (series rarely carry critic ratings).
 
-Releases are numbered `<Jellyfin major>.<Jellyfin minor>.<patch>`. In **12.3.0**, the `12.3` says
-which Jellyfin release it was tested on, and the last number is ours: it goes up for fixes within
-the same Jellyfin version (12.3.1, 12.3.2, and so on).
+### Primary modes
 
-[`compat.json`](compat.json) lists, for each Jellyfin major.minor, the plugin and web releases that
-were tested on it. The installer and the automatic updates only ever follow that list. It is also
-the kill switch: if there is **no entry for your Jellyfin version, the installer changes nothing**
-and you keep stock Jellyfin. An entry is only added once a release has been tested on that Jellyfin
-version, so right after a new Jellyfin release you may have to wait a little.
+| Mode | What it does |
+|---|---|
+| **All** | The ordinary library list, exactly as stock Jellyfin shows it |
+| **Trending** | What is popular worldwide right now (TMDb live or a selected ranked source), narrowed to titles you own, with rank badges |
+| **Top Rated** | The all-time highest-rated titles from TMDb or a selected ranked source, narrowed to titles you own, with rank badges |
+| **New Releases** | Newest titles by release/premiere date, limited to the recent window |
+| **Just Added** | Newest arrivals in your library by date added |
+| **Random** | A shuffled view for when you can't decide |
 
-### Quick install with the script
+### Meta groups
 
-[`install-browse-modes.sh`](install-browse-modes.sh) installs the plugin and the web bundle. It
-works on:
+| Group | Opens |
+|---|---|
+| **Categories** | Genres, Studios / Networks, Decades, Year, Age Rating |
+| **Mood & Themes** | Mood, Story Themes, Plot Elements, Worlds, Styles |
+| **People** | Actors, Directors, Writers |
+| **Discover** | Critics' Picks (Movies), Hidden Gems, Watch Again |
 
-- **native installs** (apt/Debian/Ubuntu packages, run by systemd), and
-- **Docker** containers, both the official `jellyfin/jellyfin` image and the linuxserver image
-  (`lscr.io/linuxserver/jellyfin`). Podman is not searched.
+<details>
+<summary><strong>All 16 leaf modes &amp; tag taxonomy</strong></summary>
 
-You need `curl`, `unzip`, `python3`, `md5sum` and `sha256sum` (all standard on Debian/Ubuntu). A
-native install needs **root** (run it with `sudo`). For Docker, run it as root or as a user who can
-run `docker` (a member of the `docker` group); no `sudo` is needed in that case.
+| Leaf mode | Group | What it does |
+|---|---|---|
+| **Genres** | Categories | Pick one of 19 genre tiles (Action, Adventure, … Western, Other) and browse matching items |
+| **Studios / Networks** | Categories | Pick a studio (or a TV network) and browse its titles |
+| **Decades** | Categories | 1910s through 2020s timeline tiles — pick a decade, then browse |
+| **Year** | Categories | Pick an individual year, then browse |
+| **Age Rating** | Categories | Pick an age rating (Everyone, Teen, Mature, Adult, Unrated, …) and browse |
+| **Mood** | Mood & Themes | Emotional and aesthetic qualities — *suspenseful, heartwarming, whimsical…* |
+| **Story Themes** | Mood & Themes | Narrative concepts — *time travel, heist, revenge, coming of age…* |
+| **Plot Elements** | Mood & Themes | Story mechanics — *based on a true story, unreliable narrator, road trip…* |
+| **Worlds** | Mood & Themes | Settings and time periods — *new york city, 1950s, medieval, space…* |
+| **Styles** | Mood & Themes | Filmmaking styles — *stop motion, film noir, anime, musical, satire…* |
+| **Actors** | People | The library's actors, paged and sorted (A–Z, Z–A, most titles, fewest titles) with a letter jump bar |
+| **Directors** | People | The library's directors, same paging/sorting |
+| **Writers** | People | The library's writers, same paging/sorting |
+| **Critics' Picks** | Discover | Best critic scores (Movies only) |
+| **Hidden Gems** | Discover | Highest community-rated titles you haven't watched yet |
+| **Watch Again** | Discover | Titles sorted by when you last played them |
 
-> **Precaution:** the one-liners pipe a remote script straight into `bash`, as root. Never run a
-> script you have not read. The safe way is to download and read it first, then run your copy.
+**Tag taxonomy** — curated TMDb keyword lists, intersected at render time with tags present in
+your library so only tags with matching items appear:
 
-Run it directly:
+| Taxonomy | TMDb keywords |
+|---|---:|
+| `MOOD_TAGS` | 510 |
+| `STORY_THEME_TAGS` | 1,517 |
+| `PLOT_ELEMENT_TAGS` | 1,749 |
+| `WORLD_TAGS` | 1,975 |
+| `STYLE_TAGS` | 627 |
+
+The five tag-based modes show stacked horizontal shelves of posters with sort (random,
+alphabetical, item count), shuffle, and shelf/grid toggle controls. The web client ships 67
+browse-mode SVG icons for modes, genres, decades and ratings.
+
+</details>
+
+---
+
+## Quickstart & installation
+
+[`install-browse-modes.sh`](install-browse-modes.sh) installs and updates the plugin and the web
+bundle on native Debian/Ubuntu (systemd) installs and on Docker containers (official
+`jellyfin/jellyfin` and `lscr.io/linuxserver/jellyfin`). It reads [`compat.json`](compat.json),
+verifies checksums, backs up before changing files, health-checks the server, and rolls back on
+failure.
+
+**Native Debian/Ubuntu:**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/AvonWilliams/jellyfin-browse-modes/refs/heads/main/install-browse-modes.sh | sudo bash
-# or
-wget -qO- https://raw.githubusercontent.com/AvonWilliams/jellyfin-browse-modes/refs/heads/main/install-browse-modes.sh | sudo bash
 ```
 
-Or download, read, then run:
+**Docker** (run as root or a member of the `docker` group):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/AvonWilliams/jellyfin-browse-modes/refs/heads/main/install-browse-modes.sh | bash -s -- --docker jellyfin
+```
+
+> **Precaution:** the one-liners pipe a remote script into a shell. If you prefer to read it first:
+>
+> ```bash
+> curl -fsSL -o install-browse-modes.sh https://raw.githubusercontent.com/AvonWilliams/jellyfin-browse-modes/refs/heads/main/install-browse-modes.sh
+> less install-browse-modes.sh
+> sudo bash install-browse-modes.sh
+> ```
+>
+> With no target, the script finds Jellyfin servers on the machine (native and Docker), lets you
+> choose them, and asks before changing anything.
+
+Then **hard-refresh your browser (Ctrl+Shift+R)** — Jellyfin caches its web interface aggressively.
+
+<details>
+<summary><strong>Docker details</strong></summary>
+
+- Supported images: the official `jellyfin/jellyfin` (web root `/jellyfin/jellyfin-web`) and
+  `lscr.io/linuxserver/jellyfin` (web root `/usr/share/jellyfin/web`). The script inspects each
+  container rather than assuming a path. Podman is not searched.
+- The plugin goes into the container's config volume (`/config`), written from the host when it
+  is a bind mount, otherwise copied in with `docker cp`.
+- The web bundle is copied into the running container. **Recreating the container** (new image,
+  `docker compose up`, Watchtower) starts from the stock image and drops the bundle; the plugin
+  survives in the config volume. The next auto-update run puts the bundle back once
+  `compat.json` has an entry for the new Jellyfin version.
+- If you bind-mount the web directory read-only yourself, the script leaves it alone and only
+  updates the plugin.
+- Options: `--docker NAME`, `--target docker:NAME`, `--host`, `--port`, `--plugin-only`,
+  `--web-only`, `--dry-run`, `--status`, `--all`, `-y`, and `--help` for the full list.
+- Stopped containers are listed but skipped until started.
+
+</details>
+
+<details>
+<summary><strong>Auto-update (3-hourly cron)</strong></summary>
+
+Off by default. Enable it after inspecting a saved copy of the script — the stored copy is what
+runs, not a fresh download on every tick:
 
 ```bash
 curl -fsSL -o install-browse-modes.sh https://raw.githubusercontent.com/AvonWilliams/jellyfin-browse-modes/refs/heads/main/install-browse-modes.sh
 less install-browse-modes.sh
-chmod +x install-browse-modes.sh
-sudo ./install-browse-modes.sh
+sudo bash install-browse-modes.sh --enable-auto-update                              # native
+bash install-browse-modes.sh --enable-auto-update --docker jellyfin                 # one container
 ```
 
-When you pipe the script from `curl`, the script itself is on standard input, so it reads your
-answers from the terminal instead (`/dev/tty`). If there is no terminal at all (a cron job, a CI
-run), it cannot ask anything: it then only handles the native install and tells you so. Use
-`--target`, `--all` or `--yes` (below) to choose servers without a terminal.
+- Adds **one cron line per server**, running every **3 hours** (`<minute> */3 * * *`, with a
+  random minute that is kept across re-runs). Native example:
+  `27 */3 * * * /usr/local/lib/browse-modes/updater.sh --auto # browse-modes-auto-update`.
+- The script copy lives in `/usr/local/lib/browse-modes/` (root) or `~/.local/lib/browse-modes/`
+  (non-root Docker user).
+- It does **not** upgrade Jellyfin itself, never downgrades, and does nothing when `compat.json`
+  has no entry for your Jellyfin version (exit 0, logged).
+- Results go to `/var/lib/browse-modes-updater/updater.log` and syslog.
+- Check or remove:
 
-#### Interactive mode: it finds your servers
+  ```bash
+  sudo bash /usr/local/lib/browse-modes/updater.sh --status
+  bash /usr/local/lib/browse-modes/updater.sh --status --docker jellyfin
+  sudo bash /usr/local/lib/browse-modes/updater.sh --disable-auto-update
+  bash /usr/local/lib/browse-modes/updater.sh --disable-auto-update --docker jellyfin
+  bash /usr/local/lib/browse-modes/updater.sh --disable-auto-update --all
+  ```
 
-Run it with no target and it looks for Jellyfin on the machine: the native install (systemd unit,
-`jellyfin` package or web directory) and every Docker container, running or stopped, whose image is
-Jellyfin or that contains a Jellyfin web directory. (The official image keeps the web files in
-`/jellyfin/jellyfin-web`, the linuxserver image under `/usr/share/jellyfin/web`; the script checks
-each container rather than assuming.) For every server it shows:
+- Automatic updates do not update themselves; re-run `--enable-auto-update` from a fresh download
+  to pick up newer installer logic.
 
-- a number, the kind (native or Docker), the container name and image,
-- the Jellyfin version, whether it is running, and its address,
-- the compatibility status for that version: the tested plugin and web versions, or "no tested
-  release",
-- what Browse Modes files are installed now (plugin version, web bundle version, or none).
+</details>
 
-You then choose which to update:
+<details>
+<summary><strong>TMDb API key setup</strong></summary>
 
-| You type | Meaning |
+1. Create a free account at [themoviedb.org](https://www.themoviedb.org/) and request an API key
+   at [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api).
+2. In Jellyfin open **Dashboard → Plugins → Browse Modes → Settings** and paste the key.
+3. Save and restart if prompted. Lists build on server startup and refresh every 4 hours, so give
+   them a moment after a restart.
+
+Only **Trending** and **Top Rated** (and the TMDb signal in `/Discover/Similar/{itemId}`) use the
+key. Every other mode works without one; Trending and Top Rated simply come up empty. Jellyfin's
+own bundled TMDb key is not reachable from plugins, so the plugin needs its own.
+
+</details>
+
+<details>
+<summary><strong>Manual plugin repository install</strong></summary>
+
+1. In Jellyfin: **Dashboard → Plugins → Repositories → +** and add:
+
+   ```
+   https://avonwilliams.github.io/jellyfin-browse-modes/manifest.json
+   ```
+
+2. Go to **Catalog**, find **Browse Modes**, click **Install**, and restart Jellyfin.
+3. For the web bundle, download the matching `jellyfin-web-browse-modes-<version>.zip` from
+   [AvonWilliams/jellyfin-web releases](https://github.com/AvonWilliams/jellyfin-web/releases),
+   unpack it (files are at the top level, no `dist/` wrapper), and copy it over your web root —
+   `/usr/share/jellyfin/web` for native apt/linuxserver, `/jellyfin/jellyfin-web` for the
+   official Docker image. Hard-refresh afterwards.
+4. A Jellyfin package or image upgrade replaces the web directory. See the
+   [user guide](docs/USER-GUIDE.md) for backup, bind-mount and `apt-mark hold` options.
+
+</details>
+
+<details>
+<summary><strong>Jellyfinx TV on Android TV</strong></summary>
+
+**Jellyfinx TV** is the current Android TV / Google TV client. It is an independent GPL-3.0
+project — [github.com/jellyfinx-tv/builds](https://github.com/jellyfinx-tv/builds) — separate from
+this repository and from the official Jellyfin apps. It replaced the old patched
+`jellyfin-androidtv` v0.19.9 APK.
+
+1. Download the latest `jellyfinx-tv-<version>.apk` from
+   [jellyfinx-tv/builds releases](https://github.com/jellyfinx-tv/builds/releases/latest). The
+   short link `avonwilliams.github.io/jellyfin-browse-modes/tv` redirects there.
+2. Install it on the TV (file manager, or over ADB):
+
+   ```bash
+   adb connect <TV-IP>:5555
+   adb install -r jellyfinx-tv-<version>.apk
+   ```
+
+3. Sign in to your server. With the Browse Modes plugin installed, Jellyfinx TV natively
+   integrates with the `/Discover/*` endpoints for the tile grid, ranked lists, pickers, people
+   and More Like This. Without the plugin it still works on stock Jellyfin servers — libraries
+   open as plain grids and ranked sections are hidden.
+
+Release APKs are ARM-only (`armeabi-v7a`, `arm64-v8a`) and signed with the project release key.
+The app checks for its own updates at launch and from **Settings → About → Check for updates**.
+
+</details>
+
+---
+
+## Architecture & API
+
+Three layers, with **no forked Jellyfin server**:
+
+- **Plugin (`plugin/Jellyfin.Plugin.BrowseModes/`)** — a stock-Jellyfin plugin. It exposes
+  `/Discover/*` REST endpoints, five scheduled tasks that keep ranked lists, counts, the people
+  index and the poster cache warm, SQLite-backed snapshot source lists (IMDb, Netflix, Letterboxd,
+  Rotten Tomatoes), and a TMDb client.
+- **Web client (`jellyfin-web` fork, released from AvonWilliams/jellyfin-web)** — renders the
+  Browse Modes tile grid, pickers, shelves, rank badges and mode-scoped sort settings. Because the
+  Jellyfin phone app is a WebView over the server's web bundle, it inherits this automatically.
+- **Jellyfinx TV (independent project)** — native Kotlin client that consumes the plugin's
+  `/Discover/*` endpoints when present and falls back to plain library grids without it.
+
+<details>
+<summary><strong>All <code>/Discover/*</code> endpoints</strong></summary>
+
+| Endpoint | Purpose |
 |---|---|
-| `1` | only server 1 |
-| `1,3` | servers 1 and 3 |
-| `1-3` | servers 1, 2 and 3 |
-| `a` or `all` | every running server that has a tested release |
-| `q` | quit without changing anything |
-
-Two kinds of entry are shown but never offered by `a`, `--all` or `--yes`:
-
-- **Same server twice.** A native entry that answers at the same address with the same server Id as
-  a running container (typically a host-network container next to leftover native files) is marked
-  "same server as docker:NAME". Update it through the container; it is never touched twice.
-- **Stale files.** A native web directory with no Jellyfin service, no package and nothing
-  listening is shown as "not running (stale files)".
-
-Bad input (a letter, a number out of range, an empty line) is reported and you are asked again. If
-only one server is found, it is shown and you just confirm with `Y/n`. Stopped containers are
-listed so you can see them, but they cannot be updated until they are running; they are skipped.
-The script then prints a plan (what will be installed on each server and where the backup goes) and
-asks for confirmation before it changes anything. With several servers, each one is handled on its
-own: its own backup, restart, health check and rollback. A failure on one server does not stop the
-others.
-
-An example session:
-
-```text
-$ sudo ./install-browse-modes.sh
-Jellyfin servers found on this machine:
-  1) native
-       Jellyfin 12.2.0, running, http://127.0.0.1:8096
-       Compatibility: tested release for 12.2: plugin 2.4.2, web 2.4.2
-       Installed now: plugin none, web bundle none
-  2) docker: jellyfin (image jellyfin/jellyfin:12.2)
-       Jellyfin 12.2.0, running, http://127.0.0.1:8096
-       Compatibility: tested release for 12.2: plugin 2.4.2, web 2.4.2
-       Installed now: plugin 2.4.2, web bundle none
-  3) docker: jellyfin-old (image jellyfin/jellyfin:12.1)
-       Jellyfin unknown, stopped
-       Compatibility: unknown (version not available)
-       Installed now: plugin none, web bundle none
-       Note: stopped: start the container to update it
-
-Which servers should be updated? Enter numbers (1, 1,3, 1-3), a for all with a tested release, or q to quit.
-> 1-2
-Plan:
-  - native: install plugin 2.4.2 and web bundle 2.4.2 for Jellyfin 12.2;
-      the current files are backed up under /var/lib/browse-modes-updater/backups/ first, then the server is restarted
-  - docker:jellyfin: install plugin 2.4.2 and web bundle 2.4.2 for Jellyfin 12.2;
-      the current files are backed up under /var/lib/browse-modes-updater/backups/docker-jellyfin/ first, then the server is restarted
-
-Go ahead with these 2 server(s)? [Y/n] y
-... (progress for each server) ...
-
-Automatic updates (optional): a job that runs every 3 hours re-checks each server and installs the tested
-release when one exists, for example after a Jellyfin upgrade. Nothing is enabled unless you say yes.
-Enable automatic updates for native? [y/N] n
-
-Summary
-=======
-  native
-      Jellyfin:     12.2.0
-      Result:       installed
-      Plugin now:   2.4.2    Web bundle now: 2.4.2
-      Backup:       /var/lib/browse-modes-updater/backups/20261025190411
-      Auto-update:  not enabled
-  ...
-```
-
-#### Choosing servers without questions
-
-| Option | What it does |
-|---|---|
-| `--target native` | work on the native install (repeat `--target` for several servers) |
-| `--target docker:NAME` | work on the Docker container `NAME` |
-| `--native`, `--docker NAME` | short forms of the two above |
-| `--all` | every discovered server that is running and has a tested release |
-| `-y`, `--yes` | accept the defaults and ask nothing: the same set as `--all` (the only server, if there is just one). No automatic-update question is asked |
-| `--host HOST`, `--port PORT` | where Jellyfin listens, if not `127.0.0.1:8096`. Without `--docker` this means the native install. With a container, the script then asks that address from the host instead of asking the container |
-| `--plugin-only`, `--web-only` | apply only one half |
-| `--dry-run` | show the plan, then download and verify everything, but change nothing |
-| `--status` | show version, compatibility, what is installed, auto-update state and the last run for one target |
-| `--auto` | for cron: never asks, quiet, logs to a file and syslog, and does nothing (exit 0) when there is nothing to do |
-| `--enable-auto-update`, `--disable-auto-update` | see [Automatic updates](#automatic-updates-optional) (`--disable-auto-update --all` removes every job) |
-| `-h`, `--help` | the full option list |
-
-Examples:
-
-```bash
-sudo ./install-browse-modes.sh --target native --target docker:jellyfin   # two servers, no discovery
-./install-browse-modes.sh --docker jellyfin --dry-run                     # what would happen to one container
-sudo ./install-browse-modes.sh --all                                      # every supported server found
-```
-
-Giving a target yourself skips discovery and the selection question.
-
-#### The summary and exit codes
-
-Every run ends with a summary (except `--auto`, which only writes to the log). Per server it shows:
-the target and Jellyfin version; the result (installed, updated, already up to date, skipped with
-the reason such as "no tested release for 12.4", failed with the reason, or rolled back); the
-plugin and web bundle versions now installed; where the backup is; whether automatic updates are
-enabled; then totals, the log file and next steps (hard refresh the page, how to roll back, how to
-switch automatic updates on or off).
-
-The exit code is `0` when nothing failed (installed, already up to date, or a dry run), `1` if any
-server failed or was rolled back, and `3` when every server you chose was skipped because there is
-no tested release for its Jellyfin version (a mix of skipped and installed servers is `0`).
-`--auto` exits `0` in that case so cron stays quiet.
-
-### What the script does to your server
-
-For each server it works on, in this order:
-
-1. Reads the running Jellyfin version and looks up its major.minor in `compat.json`. No entry: it
-   stops there, changes nothing and says so.
-2. Compares with what is installed. It skips what is already at the tested version, **never
-   downgrades**, and **never installs a bundle for a different Jellyfin major.minor**. For the web
-   bundle the version marker alone is not trusted: the install also records the SHA-256 of
-   `index.html`, `runtime.bundle.js` and `main.jellyfin.bundle.js` (in `.browse-modes-files` next to
-   `.browse-modes-version`), and the bundle counts as installed only while those files still match.
-   So when `apt` reinstalls or upgrades `jellyfin-web` (even `12.3.0` to `12.3.1`) and puts stock
-   files back, the next run notices and installs the bundle again. A bundle installed by an
-   earlier version of this script has no fingerprint; it is installed once more to record one
-   (one extra restart on the first run after you update the script).
-3. Downloads the release and **verifies it before touching anything**: the plugin against the MD5
-   in `manifest.json`, the web bundle against the SHA-256 in `compat.json`. A missing or
-   placeholder checksum is refused.
-4. **Backs up** the files it is about to replace: the web directory and the Browse Modes plugin
-   directory. Natively and for Docker the backups are under
-   `/var/lib/browse-modes-updater/backups/` (`docker-NAME/` for a container; the last three are
-   kept). Without root, Docker runs keep them under `~/.local/state/browse-modes-updater/`.
-5. Installs the new files and restarts Jellyfin (the service, or `docker restart` for a
-   container). Old files are **renamed, not deleted**: the previous Browse Modes plugin folder (and
-   the previous web directory) is moved into a `.bm-trash` folder next to the plugins or web
-   directory, so Jellyfin never loads it, and any other `Browse Modes_*` folder (older, newer, or an
-   empty leftover) goes there too, leaving exactly one. Deleting a plugin folder whose DLLs the
-   running server has open fails on some filesystems (ntfs-3g/FUSE); renaming does not.
-6. **Health-checks**: it waits up to about a minute for the server to answer. If it does not, it
-   renames the new files aside, renames the old ones back and restarts again. If the restart
-   command itself fails, it rolls back at once instead of waiting.
-7. Deletes the `.bm-trash` folder once everything is settled. If that fails, the files stay there
-   (harmless), the summary says where, and the next run tries again.
-
-A lock stops two runs from overlapping.
-
-For **Docker**, nothing about how you created the container changes. The web bundle is copied into
-the running container's Jellyfin web directory, and the plugin goes into its config volume (the
-mounted `/config` folder, written from the host when it is a bind mount, otherwise copied in with
-`docker cp`). If the web directory is a read-only mount you set up yourself, the script leaves the
-web bundle alone and still updates the plugin.
-
-### Automatic updates (optional)
-
-Off by default. If you want a tested release applied without remembering to run the script, it can
-install a job that runs every 3 hours from its own saved copy. It never fetches and runs a script from the
-internet on each run. Use a saved copy, not `curl | bash`, because the copy you inspected is the
-one that is stored:
-
-```bash
-curl -fsSL -o install-browse-modes.sh https://raw.githubusercontent.com/AvonWilliams/jellyfin-browse-modes/refs/heads/main/install-browse-modes.sh
-less install-browse-modes.sh                                   # read it first
-sudo bash install-browse-modes.sh --enable-auto-update         # native install
-bash install-browse-modes.sh --enable-auto-update --docker jellyfin   # a Docker container
-```
-
-(After an interactive install the script also offers this, per server, with the answer defaulting
-to no.)
-
-It prints exactly what it added. The script copy is stored in `/usr/local/lib/browse-modes/` (root)
-or `~/.local/lib/browse-modes/` (a non-root Docker user), and a cron line is added to the crontab
-of the user who ran it. There is **one line per server**, and they can coexist. A native line looks
-like this:
-
-```cron
-27 */3 * * * /usr/local/lib/browse-modes/updater.sh --auto # browse-modes-auto-update
-```
-
-and a Docker line (one per container) like this:
-
-```cron
-41 */3 * * * PATH=/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin /usr/local/lib/browse-modes/updater.sh --auto --docker jellyfin # browse-modes-auto-update docker:jellyfin
-```
-
-The job runs every 3 hours (hours 0, 3, 6 ... 21). The minute is picked at random and kept when you
-re-run; re-running also upgrades an older daily line to every 3 hours. The
-`PATH=` part is there because cron starts with a short `PATH` that often lacks the folder `docker`
-lives in; the script puts the folder it found at enable time first.
-
-Check and remove:
-
-```bash
-sudo bash /usr/local/lib/browse-modes/updater.sh --status                              # native
-bash /usr/local/lib/browse-modes/updater.sh --status --docker jellyfin                  # a container
-sudo bash /usr/local/lib/browse-modes/updater.sh --disable-auto-update                  # removes the native line only
-bash /usr/local/lib/browse-modes/updater.sh --disable-auto-update --docker jellyfin     # removes that container's line only
-bash /usr/local/lib/browse-modes/updater.sh --disable-auto-update --all                 # removes every browse-modes line
-```
-
-The stored copy is removed together with the last job. If the stored copy is missing or broken,
-remove the job by hand; each job is a single line ending in `# browse-modes-auto-update`
-(plus ` docker:NAME` for a container). To remove all of them, and the stored copy:
-
-```bash
-sudo crontab -l | grep -v '# browse-modes-auto-update' | sudo crontab -     # root's crontab
-crontab -l | grep -v '# browse-modes-auto-update' | crontab -               # your own crontab
-sudo rm -rf /usr/local/lib/browse-modes
-```
-
-Results go to `/var/lib/browse-modes-updater/updater.log` and to syslog.
-
-**What it does and does not do**
-
-- It does not upgrade Jellyfin itself. Update Jellyfin the way you normally do.
-- It does nothing when there is no tested release for your Jellyfin version (exit 0, a line in the
-  log). It never downgrades and never installs a release meant for another Jellyfin version.
-- It restarts Jellyfin only when it installs something; a day with nothing to do changes nothing.
-- It does not update itself. Newer installer logic arrives only if you run `--enable-auto-update`
-  again from a fresh download.
-
-**Native installs**
-
-A package upgrade of Jellyfin replaces the web directory and removes the web bundle. The plugin
-(in `/var/lib/jellyfin/plugins`) stays. The next scheduled run notices the missing bundle and puts
-it back, if `compat.json` has an entry for the new version.
-
-**Docker**
-
-The web bundle is copied into the running container, so it lives in the container's own storage.
-When the container is **recreated** (an image update, `docker compose up` after a new image, or a
-tool such as Watchtower), the new container starts from the stock image: the web bundle is gone.
-The plugin is in your config volume and stays. The next scheduled run sees that the bundle is
-missing and, if `compat.json` has an entry for the new Jellyfin version, copies it back in. So
-there can be a **gap of up to a day** (until the next run) with stock web and no tiles in the
-browser. You do not need to change your `docker run` or compose file, and no bind mount is needed.
-If you cannot wait, run the script by hand.
-
-The job needs permission to run `docker`: run `--enable-auto-update` as root or as a member of the
-`docker` group, and the job runs as that same user. If the container is missing or stopped when the
-job runs, it logs that and does nothing. The script reads the Jellyfin version from inside the
-container, which works with bridge, host and published-port setups alike; if that does not suit
-you, `--host` and `--port` make it ask that address from the host instead.
-
-**Right after a Jellyfin upgrade**
-
-Until a tested release for the new Jellyfin version exists, nothing is installed. A native or
-recreated Docker setup then has the stock web files, so the tiles are gone in the browser. The
-plugin from the older release stays where it is; whether it still loads depends on the Jellyfin
-version. Once a release is tested and listed in `compat.json`, the next run installs it.
-
-**Trust.** This is a cron job that runs a script stored on your machine, as the user who enabled
-it (root for a native install), and that script downloads and installs files. The stored copy is
-the one you inspected and is not fetched again on each run. What it downloads is checked before it
-is used: the plugin against the MD5 in `manifest.json` and the web bundle against the SHA-256 in
-`compat.json`, both read from this repository's `main` branch. So the checksums are only as
-trustworthy as that branch and your network path to GitHub. If you do not want to depend on that,
-leave automatic updates off and run the installer by hand after reading what changed.
-
-Maintainers: the release process is in [RELEASING.md](RELEASING.md).
-
-### Manual install
-
-If you prefer not to use the script, install the pieces by hand with steps 1 to 3 below.
-
-### 1. The plugin
-
-Dashboard → Plugins → Repositories → **+**, and add:
-
-```
-https://avonwilliams.github.io/jellyfin-browse-modes/manifest.json
-```
-
-Then Catalog → **Browse Modes** → Install, and restart Jellyfin.
-
-Open its settings and paste a [TMDb API key](https://www.themoviedb.org/settings/api) (free).
-Only **Trending** and **Top Rated** need it — every other tile works without one.
-
-### 2. The web client
-
-Download the `jellyfin-web-browse-modes-<version>.zip` that matches your Jellyfin version from
-[the web fork releases](https://github.com/AvonWilliams/jellyfin-web/releases) (the first two
-numbers match: `12.3.x` for Jellyfin 12.3; see [`compat.json`](compat.json)).
-
-The zip extracts its files at the top level (no `dist/` wrapper), so unzip into a fresh directory
-before copying — otherwise the cp will fail with "no such file or directory".
-
-**On Docker:**
-
-```bash
-mkdir -p /tmp/jbm && unzip -d /tmp/jbm jellyfin-web-browse-modes-<version>.zip
-docker cp /tmp/jbm/. <container>:/jellyfin/jellyfin-web/
-sudo rm -rf /tmp/jbm
-```
-
-**On apt / Debian / Ubuntu / LXC:**
-
-The web directory is `/usr/share/jellyfin/web/`. Back it up first, then replace:
-
-```bash
-sudo cp -a /usr/share/jellyfin/web /usr/share/jellyfin/web.bak
-mkdir -p /tmp/jbm && unzip -d /tmp/jbm jellyfin-web-browse-modes-<version>.zip
-sudo cp -a /tmp/jbm/. /usr/share/jellyfin/web/
-sudo rm -rf /tmp/jbm
-```
-
-Then **hard-refresh your browser (Ctrl+Shift+R)**. Jellyfin caches its own interface aggressively
-and a normal reload is often not enough — clear the cache if it persists.
-
-> ⚠️ **The web client does not survive a Jellyfin update.** A package upgrade or
-> Docker image pull replaces the web directory and the tiles vanish. The easiest fix is the
-> installer with [automatic updates](#automatic-updates-optional), which puts the bundle back once
-> a tested release exists for your new Jellyfin version. By hand:
->
-> **Docker:** bind-mount the bundle over the web root, so recreating the container keeps it:
-> ```
-> -v /path/to/dist:/jellyfin/jellyfin-web:ro
-> ```
-> (The installer leaves a read-only web mount like this alone and only updates the plugin.)
->
-> **apt:** hold the `jellyfin-web` package so upgrades don't touch it:
-> ```bash
-> sudo apt-mark hold jellyfin-web
-> ```
-> When you do want to upgrade, re-apply the bundle from a matching release afterwards.
->
-> **Other setups:** find the web root with `find / -name index.html -path "*web*" 2>/dev/null`. Common paths are `/jellyfin/jellyfin-web` (official Docker image), `/usr/share/jellyfin/web` (apt/LXC and the linuxserver image).
-
-### 3. The Android TV app
-
-**Easiest:** open the **Downloader** app (by AFTVnews) on your TV and enter:
-
-```
-8953482
-or
-http://aftv.news/8953482
-or
-avonwilliams.github.io/jellyfin-browse-modes/tv
-```
-
-This redirects straight to the latest APK. No typing long URLs.
-
-**Or sideload manually:**
-
-```bash
-adb connect <TV-IP>:5555
-adb install -r jellyfin-androidtv/app/build/outputs/apk/debug/jellyfin-androidtv-v*-debug.apk
-```
-
-Full step-by-step instructions, including enabling ADB on the TV, are in the
-[user guide](docs/USER-GUIDE.md).
-
-It installs **alongside** the official app rather than replacing it, so your existing setup keeps
-working. Source: [AvonWilliams/jellyfin-androidtv](https://github.com/AvonWilliams/jellyfin-androidtv)
-(`main` branch).
-
-### Troubleshooting
-
-**The installer says "No tested Browse Modes release for Jellyfin X.Y".** There is no entry for
-your Jellyfin version in [`compat.json`](compat.json) yet, so nothing was changed and you are on
-stock Jellyfin. Wait for a release for that version, or stay on a Jellyfin version listed in the
-[compatibility](#compatibility) section.
-
-**The tiles disappeared after a Jellyfin upgrade.** An apt upgrade or reinstall replaces
-`/usr/share/jellyfin/web`, and a new Docker image has stock web files. The installer compares the
-web files with the fingerprint it recorded, so re-running it (or the next scheduled run) installs the
-bundle again even when the version marker is still there. Re-run the installer, or let
-[automatic updates](#automatic-updates-optional) do it on the next scheduled run (up to a day).
-Then hard-refresh the browser (Ctrl+Shift+R).
-
-**Checking the server through its API returns 401.** On Jellyfin 12.3 the `X-Emby-Token` header is
-rejected. Send the token in the `Authorization` header instead:
+| `GET /Discover/Trending/Movies` | Trending movies owned locally, ranked, plus optional missing-title stubs |
+| `GET /Discover/Trending/Shows` | Trending shows owned locally |
+| `GET /Discover/TopRated/Movies` | All-time top-rated movies owned locally |
+| `GET /Discover/TopRated/Shows` | All-time top-rated shows owned locally |
+| `GET /Discover/SourceLists` | Stored snapshot source lists in full, with last-refresh time |
+| `GET /Discover/Posters/{key}` | Cached source poster image (anonymous, cached 24 h) |
+| `GET /Discover/Studios` | Studios extracted from item metadata |
+| `GET /Discover/StudioCounts` | Studio name → item count (cached 24 h) |
+| `GET /Discover/Counts` | Picker counts: `type=genre\|rating\|tag\|decade\|year\|studio\|person\|personitems` |
+| `GET /Discover/People` | Paged, sorted People index (`kind=Actor\|Director\|Writer`, `sort=az\|za\|most\|fewest`, `nameStartsWith`, `includeLetters`) |
+| `GET /Discover/Similar/{itemId}` | Movies + shows recommendations blending TMDb signals with full-library cross-type scoring (anchors episodes/seasons on their series) |
+| `GET /Discover/TileLayout` | Deprecated; always returns an empty list (clients use a fixed order) |
+
+Ranked-list query parameters: `userId`, `parentId`, `fields` (comma-delimited), `limit`
+(default 24), `source` (default `tmdb`). Responses carry each item's source rank in
+`IndexNumber` — the number rendered as the poster rank badge.
+
+</details>
+
+<details>
+<summary><strong>Scheduled tasks</strong></summary>
+
+| Task | Default triggers | What it does |
+|---|---|---|
+| BM: Refresh TMDb discover lists | Startup; every 4 hours | Keeps the TMDb trending and top-rated lists warm |
+| BM: Refresh snapshot source lists | Startup; daily | Downloads and stores IMDb, Netflix, Letterboxd and Rotten Tomatoes ranked lists |
+| BM: Refresh studio item counts | Startup; every 24 hours | Caches how many titles each studio has |
+| BM: Refresh browse mode counts | Startup; every 24 hours | Pre-computes picker item counts and the people index per library |
+| BM: Clean up cached source posters | Startup; daily | Deletes cached posters not served for two months |
+
+</details>
+
+---
+
+## Compatibility
+
+[`compat.json`](compat.json) is the source of truth the installer and auto-updater follow. Each
+Jellyfin `major.minor` maps to the plugin and web-bundle releases tested on it:
+
+| Jellyfin | Plugin | Web bundle |
+|---|---|---|
+| **12.4** | `12.4.1` | `12.4.1` |
+| **12.3** | `12.3.1` | `12.3.4` |
+| **12.2** | `2.4.2` | `2.4.2` |
+
+- Releases are numbered `<Jellyfin major>.<Jellyfin minor>.<patch>`; the first two numbers are the
+  Jellyfin line, the last is this project's patch.
+- If your Jellyfin version has **no entry** in `compat.json`, the installer changes nothing and
+  you stay on stock Jellyfin. Entries are only added after a release is tested.
+- Older **12.0** and **12.1** have frozen plugin-only entries in the plugin catalog (no web build
+  and no installer entry).
+- **Android TV:** [Jellyfinx TV](https://github.com/jellyfinx-tv/builds) — an independent client,
+  not version-locked to `compat.json`; it works with stock Jellyfin servers and integrates with
+  Browse Modes when the plugin is installed.
+
+---
+
+## Troubleshooting & FAQ
+
+<details>
+<summary><strong>The installer says "No tested Browse Modes release for Jellyfin X.Y"</strong></summary>
+
+There is no entry for your Jellyfin version in [`compat.json`](compat.json) yet, so nothing was
+changed and you remain on stock Jellyfin. Wait for a tested release for that version, or stay on a
+Jellyfin version listed under [Compatibility](#compatibility).
+</details>
+
+<details>
+<summary><strong>The tiles disappeared after a Jellyfin upgrade</strong></summary>
+
+An apt upgrade or reinstall replaces `/usr/share/jellyfin/web`, and a new Docker image has stock
+web files. Re-run the installer (or let automatic updates run); it checks the web file
+fingerprints and reinstalls the bundle even when the version marker is still present. Then
+hard-refresh the browser (Ctrl+Shift+R). For Docker, recreating the container also drops the
+copied bundle — the next auto-update run restores it once a tested release exists.
+</details>
+
+<details>
+<summary><strong>Checking the server through its API returns 401</strong></summary>
+
+On Jellyfin 12.3 the `X-Emby-Token` header is rejected. Send the token in the `Authorization`
+header instead:
 
 ```bash
 curl -s -H 'Authorization: MediaBrowser Token="YOUR_API_KEY"' http://localhost:8096/Plugins
 ```
+</details>
 
-**The update failed with "Directory not empty" or `.fuse_hidden` files (Docker with `/config` on an
-NTFS or other FUSE drive).** Older versions of the script deleted the old plugin folder while the
-server still had its DLLs open; on ntfs-3g that fails, the restore failed the same way, and the
-plugin folder was left without `meta.json`. The current script renames the old folder into
-`.bm-trash` instead and puts it back by renaming if the update has to be rolled back. If an update
-already left you with a broken plugin folder, stop Jellyfin (`docker stop NAME`), delete the
-`Browse Modes_*` folder in the config volume's `plugins` directory (this works once the server is
-stopped) and run the installer again. If the script cannot restore the files it prints their exact
-state and the commands to fix it by hand; the backup folder it names is always a complete copy.
+<details>
+<summary><strong>Trending or Top Rated is empty or very short</strong></summary>
 
-**A `.bm-trash` folder is left next to `plugins`.** The script could not delete the old files (they
-were still locked). It is outside the plugins directory, so Jellyfin ignores it; delete it by hand
-(`sudo rm -rf` on the path the summary names) or let the next run do it.
+Normal for a small library — it is the overlap between your collection and the ranked source. Make
+sure a TMDb API key is saved (only those modes need one), and remember the lists build on server
+startup and refresh every 4 hours, so give it a moment after a restart.
+</details>
 
-**Jellyfin shows no Browse Modes plugin after a restart, and there are two `Browse Modes_*`
-folders.** Jellyfin keeps only one folder per plugin and an empty or older one can win. The
-installer now moves every other `Browse Modes_*` folder aside; with an older script, remove the
-extra folders by hand (keep the one with a `meta.json` of the version you want) and restart.
+<details>
+<summary><strong>Will Trending show films I don't own?</strong></summary>
 
-**Restoring from a backup.** The installer prints the backup folder in its summary. Each backup
-holds `web/` (the previous web directory, when it was replaced) and `plugin/` (the previous Browse
-Modes plugin folder). Native example, with the newest backup:
+Ranked lists only return library items by default. The optional missing-title stubs (controlled by
+the plugin's **Show missing** setting and cap) show wanted titles as "coming soon" cards; they are
+display-only and are never added to your Jellyfin library.
+</details>
+
+<details>
+<summary><strong>Do I need a TMDb account or API key?</strong></summary>
+
+Only for Trending and Top Rated (and the TMDb signal in Similar recommendations). The key is free
+from [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) and goes in the plugin
+settings. Every other mode works without one.
+</details>
+
+<details>
+<summary><strong>Will this survive a Jellyfin update?</strong></summary>
+
+Partly. The **plugin** survives — it is a normal plugin. The **web bundle** does not: a Jellyfin
+package upgrade or new Docker image restores stock web files, so the installer or auto-update must
+re-apply the bundle once a tested release exists for the new version. **Jellyfinx TV** is
+unaffected by server updates and updates itself from its own release channel.
+</details>
+
+<details>
+<summary><strong>Why is there no Most Watched tile?</strong></summary>
+
+It was dropped. Ranking by total plays across all users needed a new sort key inside the Jellyfin
+server's closed `ItemSortBy` enum, which a plugin cannot add; keeping it would have meant forking
+the server. Keeping your server stock was the better trade.
+</details>
+
+<details>
+<summary><strong>Browse Modes does not appear on my Android TV</strong></summary>
+
+Check that you are using [Jellyfinx TV](https://github.com/jellyfinx-tv/builds) (the old patched
+`jellyfin-androidtv` APK is superseded) and that the Browse Modes plugin is installed on your
+Jellyfin server. Jellyfinx TV works on stock servers, but without the plugin it hides the ranked
+sections and opens libraries as plain grids. Browse modes can be toggled per library in
+Jellyfinx TV's Libraries settings.
+</details>
+
+<details>
+<summary><strong>The update failed with "Directory not empty", or a <code>.bm-trash</code> folder was left behind</strong></summary>
+
+On Docker with `/config` on NTFS/FUSE, older script versions could fail while deleting plugin DLLs
+that were still open. The current script renames old files into `.bm-trash` next to the plugins
+directory (Jellyfin ignores it) and restores them by renaming on rollback. Delete a leftover
+`.bm-trash` folder by hand or let the next run remove it. If an update left a broken plugin folder,
+stop the container, delete the `Browse Modes_*` folder in the config volume's `plugins` directory,
+and run the installer again.
+</details>
+
+<details>
+<summary><strong>Restoring from a backup</strong></summary>
+
+The installer prints the backup folder in its summary. Each backup holds `web/` (previous web
+directory, when replaced) and `plugin/` (previous Browse Modes plugin folder). Native example,
+newest backup first:
 
 ```bash
 B=$(ls -1d /var/lib/browse-modes-updater/backups/2* | tail -1)
@@ -521,60 +476,53 @@ sudo systemctl start jellyfin
 ```
 
 For a container, the backup is under `backups/docker-NAME/<time>/`; copy it back with
-`docker cp "$B/web/." NAME:/jellyfin/jellyfin-web/` (and the plugin folder into the config volume's
-`plugins` directory), then `docker restart NAME`. To go back to plain Jellyfin without the tiles,
-remove the `Browse Modes_*` plugin folder and restore the stock web files (re-pull the image or
-reinstall `jellyfin-web`).
+`docker cp "$B/web/." NAME:/jellyfin/jellyfin-web/` and copy the plugin folder into the config
+volume's `plugins` directory, then `docker restart NAME`. To return to plain Jellyfin, remove the
+`Browse Modes_*` plugin folder and restore the stock web files.
+</details>
 
-**Automatic updates did nothing.** Run `--status` (see above) and read
-`/var/lib/browse-modes-updater/updater.log`. Common reasons: no tested release for your version,
-the container was stopped at the time, or the cron user cannot run `docker`.
+<details>
+<summary><strong>Automatic updates did nothing</strong></summary>
+
+Run the stored updater with `--status` and read
+`/var/lib/browse-modes-updater/updater.log`. Common reasons: no tested release for your Jellyfin
+version, the container was stopped at the time, or the cron user cannot run `docker`.
+</details>
+
+---
 
 ## Documentation
 
 | Document | For |
 |---|---|
 | [User guide](docs/USER-GUIDE.md) | What each tile does, install walkthrough, troubleshooting |
-| [Technical reference](docs/TECHNICAL.md) | Every deviation from stock Jellyfin, and how to re-apply it to a new Jellyfin release |
-| [Releasing](RELEASING.md) | The runbook for supporting a new Jellyfin release |
-| [10.11 back-port scoping](docs/BACKPORT-10.11.md) | What the 10.11 backport involved. Done August 2026 |
+| [Technical reference](docs/TECHNICAL.md) | Engineering detail, plugin endpoints, every deviation from stock Jellyfin |
+| [Changelog](CHANGELOG.md) | Release history |
+| [Releasing](RELEASING.md) | Runbook for supporting a new Jellyfin release |
+| [`compat.json`](compat.json) | Tested plugin/web versions per Jellyfin release |
+| [10.11 back-port scoping](docs/BACKPORT-10.11.md) | Historical: what the 10.11 backport involved |
+| [Android TV port notes](docs/ANDROID-TV-V20-PORT-PLAN.md) | Historical: old `jellyfin-androidtv` fork (superseded by Jellyfinx TV) |
 
-## Building from source
+## Contributing
 
-You do not need to build anything — releases carry prebuilt artifacts. If you want to anyway, see
-[the technical reference](docs/TECHNICAL.md#8-building).
+Issues and pull requests are welcome. Please keep the server stock — server-side changes belong
+in the plugin, not in a Jellyfin server fork. If you change the web client, rebuild the bundle
+and test in a browser as well as with the server plugin installed. Never commit API keys,
+tokens, or personal server details.
 
-## What's not included
+## Related projects
 
-**Most Watched** (play counts summed across every user) was dropped. It needed a new sort key in
-the server's `ItemSortBy` enum, which is compiled and closed — a plugin cannot extend it, and
-keeping it would have meant forking the server. Dropping one tile was the better trade.
+- **[Jellyfinx TV](https://github.com/jellyfinx-tv/builds)** — independent GPL-3.0 Android TV /
+  Google TV client for Jellyfin with native Browse Modes integration (`/Discover/*` endpoints)
+  when this plugin is installed; also works on stock Jellyfin servers without the plugin.
+- **[AvonWilliams/jellyfin-web](https://github.com/AvonWilliams/jellyfin-web)** — the web client
+  fork that carries the Browse Modes UI.
+- **[Jellyfin](https://jellyfin.org)** — the free software media server this project extends.
+  Jellyfin Browse Modes is not affiliated with or endorsed by the Jellyfin project.
 
-**Decades** and **Age Rating** are on both web and TV. **Vault** (multi-level discovery hub) is deferred.
+## License
 
-## Compatibility
-
-Releases are numbered `<Jellyfin major>.<Jellyfin minor>.<patch>` (see
-[Versions and compatibility](#versions-and-compatibility)). [`compat.json`](compat.json) is the
-list of tested releases the installer and the automatic updates follow. A Jellyfin version that is
-not in it is unsupported until a release is tested and added (see [RELEASING.md](RELEASING.md)).
-
-| Jellyfin | Plugin | Web bundle | Installer |
-|---|---|---|---|
-| 12.3 | 12.3.1 (plugin ABI 12.3) | 12.3.1 | listed in `compat.json` |
-| 12.2 | 2.4.2 (ABI 12.2) | 2.4.2 | listed in `compat.json` |
-| 12.1 | 2.4.2 (ABI 12.1), frozen | no web build | plugin catalog only |
-| 12.0 | 2.4.2 (ABI 12.0), frozen | no web build | plugin catalog only |
-
-- Android TV: **0.19.9**.
-
-> **The plugin also works on 10.11.x.** The TV client targets 10.11 and 12.x. The 10.11 web
-> backport lives on the `browse-modes-10.11` branch. See the
-> [back-port scoping](docs/BACKPORT-10.11.md) for details. A Jellyfin update will overwrite the web
-> build, and the TV app will not auto-update — see the technical reference for how to re-apply to a
-> newer release.
-
-## Licence
-
-The plugin is MIT. The web and TV clients are forks of Jellyfin's own projects and remain under
-GPL-3.0 / GPL-2.0 respectively.
+- **Plugin and installer:** [MIT](LICENSE) © 2026 Avon Williams.
+- **Web client fork:** GPL-3.0 (a fork of Jellyfin's `jellyfin-web`).
+- **Jellyfinx TV:** GPL-3.0, maintained as a separate project under
+  [jellyfinx-tv/builds](https://github.com/jellyfinx-tv/builds).

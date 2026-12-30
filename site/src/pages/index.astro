@@ -1,0 +1,764 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { accentStyles } from '../lib/accents';
+import {
+  GITHUB_REPO,
+  INSTALLER_RAW,
+  INSTALLER_URL,
+  JELLYFINX_TV,
+  JELLYFINX_TV_RELEASES,
+  MANIFEST_URL,
+  RELEASES_URL,
+  WEB_FORK,
+  decadeIcons,
+  endpoints,
+  faqItems,
+  genreIcons,
+  href,
+  iconUrl,
+  loadCompat,
+  metaGroups,
+  primaryModes,
+  ratingIcons,
+  scheduledTasks,
+  tagTaxonomy,
+  type ModeTile,
+} from '../lib/site';
+
+const compat = loadCompat();
+const heroTiles: ModeTile[] = [
+  ...primaryModes,
+  ...metaGroups.map((group) => ({
+    name: group.name,
+    icon: group.icon,
+    blurb: group.tagline,
+    accent: group.accent,
+  })),
+  {
+    name: 'Genres',
+    icon: 'genres',
+    blurb: '19 genre tiles',
+    accent: 'slate',
+  },
+];
+
+const title = 'Jellyfin Browse Modes — Discovery-first browsing for Jellyfin';
+const description =
+  'A Jellyfin plugin, web client and Android TV integration that replace the alphabetical library list with Trending, Top Rated, New Releases, moods, themes, people and ranked sources narrowed to the titles you own.';
+---
+
+<BaseLayout title={title} description={description}>
+  <!-- Hero -->
+  <section class="bg-cinema-grid relative overflow-hidden border-b border-white/5">
+    <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
+      <div>
+        <p class="inline-flex flex-wrap items-center gap-2 rounded-full border border-slateblue/30 bg-slateblue/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-slateblue">
+          Server plugin · Web client · Android TV
+        </p>
+        <h1 class="mt-6 text-4xl font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl">
+          Browse your library like a <span class="text-slateblue">streaming service</span>
+          — <span class="text-gold">your library</span>, <span class="text-sage">your rules</span>.
+        </h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted">
+          Stock Jellyfin opens a Movies or TV library into one long alphabetical list. Browse Modes
+          puts a grid of ways in front of it: Trending, Top Rated, New Releases, Just Added,
+          Random, and deep tag-based discovery — all narrowed to the titles you actually own.
+          Your Jellyfin server stays completely stock.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href="#install"
+            class="inline-flex items-center gap-2 rounded-xl bg-slateblue px-5 py-3 text-sm font-bold text-obsidian shadow-lg shadow-slateblue/20 transition-transform hover:-translate-y-0.5"
+          >
+            Install now
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a
+            href={RELEASES_URL}
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-panel px-5 py-3 text-sm font-semibold text-ink transition-colors hover:border-gold/50 hover:text-gold"
+          >
+            GitHub Releases <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            href={href('/docs/')}
+            class="inline-flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-muted transition-colors hover:text-ink"
+          >
+            Read the docs →
+          </a>
+        </div>
+        <p class="mt-5 text-xs leading-relaxed text-muted/80">
+          Independent community project — not affiliated with or endorsed by the Jellyfin project.
+          Plugin and installer are MIT.
+        </p>
+      </div>
+
+      <div class="relative">
+        <div class="absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-slateblue/20 via-transparent to-gold/15 blur-2xl" aria-hidden="true"></div>
+        <div class="relative rounded-3xl border border-white/10 bg-panel/80 p-5 shadow-2xl shadow-black/40 backdrop-blur sm:p-6">
+          <div class="mb-4 flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-widest text-muted">Browse Modes</span>
+            <span class="inline-flex items-center gap-1.5 text-xs text-sage">
+              <span class="inline-block h-1.5 w-1.5 rounded-full bg-sage"></span>
+              Movies &amp; TV
+            </span>
+          </div>
+          <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+            {
+              heroTiles.map((tile) => (
+                <div class="flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-obsidian/70 px-2 py-3.5 text-center transition-transform hover:-translate-y-0.5 hover:border-slateblue/40">
+                  <img
+                    src={iconUrl(tile.icon)}
+                    alt=""
+                    width="44"
+                    height="44"
+                    class="h-11 w-11"
+                    decoding="async"
+                  />
+                  <span class="text-[11px] font-medium leading-tight text-muted">{tile.name}</span>
+                </div>
+              ))
+            }
+          </div>
+          <p class="mt-4 text-center text-xs text-muted/80">
+            Real browse-mode icons shipped with the web client — 67 in total.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem vs discovery -->
+  <section class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+    <div class="max-w-2xl">
+      <p class="text-xs font-semibold uppercase tracking-widest text-gold">The problem</p>
+      <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+        An alphabetical list is fine when you know the title.
+      </h2>
+      <p class="mt-4 text-muted">
+        It is not much help when you don't. Browse Modes turns the library landing page into a
+        launching pad for discovery without hiding the plain list.
+      </p>
+    </div>
+
+    <div class="mt-10 grid gap-5 md:grid-cols-2">
+      <div class="rounded-2xl border border-white/10 bg-panel/60 p-6 sm:p-7">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 text-muted" aria-hidden="true">✕</span>
+          <h3 class="text-lg font-semibold">Stock Jellyfin browsing</h3>
+        </div>
+        <ul class="mt-5 space-y-3 text-sm leading-relaxed text-muted">
+          <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted/60"></span>Opening a Movies or TV library drops you into one long alphabetical list.</li>
+          <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted/60"></span>Discovery lives in separate tabs and filters you set up yourself.</li>
+          <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted/60"></span>Finding something to watch starts with remembering what it is called.</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-slateblue/30 bg-gradient-to-br from-panel to-obsidian-2 p-6 sm:p-7">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-sage/15 text-sage" aria-hidden="true">✓</span>
+          <h3 class="text-lg font-semibold">Discovery browsing with Browse Modes</h3>
+        </div>
+        <ul class="mt-5 space-y-3 text-sm leading-relaxed text-muted">
+          <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sage"></span>A tile grid in front of every Movies and TV library: 6 primary modes and 4 meta groups.</li>
+          <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold"></span>Ranked lists from TMDb, IMDb, Netflix, Letterboxd and Rotten Tomatoes — narrowed to what you own, with rank badges.</li>
+          <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-slateblue"></span>Tag-based moods, story themes, plot elements, worlds and styles from tags already on your items.</li>
+          <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sage"></span><span><strong class="text-ink">All</strong> is always the first tile — the ordinary list is one click away.</span></li>
+          <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold"></span>No forked Jellyfin server. The server side is an ordinary plugin.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode showcase -->
+  <section id="modes" class="scroll-mt-20 border-t border-white/5 bg-obsidian-2/40">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+      <div class="max-w-2xl">
+        <p class="text-xs font-semibold uppercase tracking-widest text-slateblue">Browsing modes</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          Six primary modes. Four groups. Sixteen leaf modes.
+        </h2>
+        <p class="mt-4 text-muted">
+          Movies libraries offer all of these; TV libraries swap Studios for Networks and omit
+          Critics' Picks. Open a group to see its leaf modes, picker icons and tag counts.
+        </p>
+      </div>
+
+      <!-- Primary modes -->
+      <h3 class="mt-12 text-sm font-semibold uppercase tracking-widest text-gold">Primary modes</h3>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          primaryModes.map((mode) => (
+            <article
+              class={`group rounded-2xl border bg-panel/70 p-5 transition-all hover:-translate-y-0.5 hover:bg-panel ${accentStyles[mode.accent].border} ${accentStyles[mode.accent].ring}`}
+            >
+              <div class="flex items-start gap-4">
+                <span class={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${accentStyles[mode.accent].bg}`}>
+                  <img src={iconUrl(mode.icon)} alt="" width="36" height="36" loading="lazy" decoding="async" class="h-9 w-9" />
+                </span>
+                <div>
+                  <h4 class="text-base font-semibold text-ink">{mode.name}</h4>
+                  <p class="mt-1.5 text-sm leading-relaxed text-muted">{mode.blurb}</p>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- Meta groups -->
+      <h3 class="mt-12 text-sm font-semibold uppercase tracking-widest text-slateblue">Meta groups</h3>
+      <div class="mt-5 grid gap-5 lg:grid-cols-2">
+        {
+          metaGroups.map((group) => {
+            const accent = accentStyles[group.accent];
+            return (
+              <article class={`rounded-2xl border bg-panel/70 p-5 sm:p-6 ${accent.border}`}>
+                <div class="flex items-start gap-4">
+                  <span class={`inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${accent.bg}`}>
+                    <img src={iconUrl(group.icon)} alt="" width="40" height="40" loading="lazy" decoding="async" class="h-10 w-10" />
+                  </span>
+                  <div>
+                    <h4 class="text-lg font-semibold text-ink">{group.name}</h4>
+                    <p class="mt-1 text-sm leading-relaxed text-muted">{group.tagline}</p>
+                  </div>
+                </div>
+
+                <details class="mt-5 rounded-xl border border-white/10 bg-obsidian/50">
+                  <summary class="flex items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-ink">
+                    <span>Explore {group.name} — {group.leaves.length} leaf modes</span>
+                    <svg class="chev h-4 w-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </summary>
+                  <div class="border-t border-white/5 px-4 py-4">
+                    <ul class="space-y-4">
+                      {group.leaves.map((leaf) => (
+                        <li class="flex items-start gap-3">
+                          <img src={iconUrl(leaf.icon)} alt="" width="32" height="32" loading="lazy" decoding="async" class="mt-0.5 h-8 w-8 shrink-0" />
+                          <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                              <span class="text-sm font-semibold text-ink">{leaf.name}</span>
+                              {leaf.tags && (
+                                <span class={`rounded-full px-2 py-0.5 text-[11px] font-medium ${accent.bg} ${accent.text}`}>
+                                  {leaf.tags}
+                                </span>
+                              )}
+                            </div>
+                            <p class="mt-0.5 text-xs leading-relaxed text-muted">{leaf.blurb}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {group.extraIcons && (
+                      <div class="mt-5 flex flex-wrap items-center gap-3 border-t border-white/5 pt-4">
+                        {group.extraIcons.map((item) => (
+                          <span class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-panel px-2.5 py-1.5 text-xs text-muted">
+                            <img src={iconUrl(item.icon)} alt="" width="22" height="22" loading="lazy" decoding="async" class="h-5 w-5" />
+                            {item.label}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {group.name === 'Categories' && (
+                      <div class="mt-5 space-y-3 border-t border-white/5 pt-4">
+                        <details class="rounded-lg border border-white/10 bg-panel/60">
+                          <summary class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs font-semibold text-ink">
+                            <span>Genre tiles ({genreIcons.length})</span>
+                            <svg class="chev h-3.5 w-3.5 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                              <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                          </summary>
+                          <div class="grid grid-cols-3 gap-2 border-t border-white/5 p-3 sm:grid-cols-5">
+                            {genreIcons.map((g) => (
+                              <div class="flex flex-col items-center gap-1.5 rounded-lg bg-obsidian/60 px-2 py-2.5 text-center">
+                                <img src={iconUrl(g.icon)} alt="" width="28" height="28" loading="lazy" decoding="async" class="h-7 w-7" />
+                                <span class="text-[11px] text-muted">{g.label}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </details>
+
+                        <details class="rounded-lg border border-white/10 bg-panel/60">
+                          <summary class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs font-semibold text-ink">
+                            <span>Decade tiles ({decadeIcons.length})</span>
+                            <svg class="chev h-3.5 w-3.5 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                              <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                          </summary>
+                          <div class="grid grid-cols-4 gap-2 border-t border-white/5 p-3 sm:grid-cols-6">
+                            {decadeIcons.map((d) => (
+                              <div class="flex flex-col items-center gap-1.5 rounded-lg bg-obsidian/60 px-2 py-2.5 text-center">
+                                <img src={iconUrl(d.icon)} alt="" width="26" height="26" loading="lazy" decoding="async" class="h-6 w-6" />
+                                <span class="text-[11px] text-muted">{d.label}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </details>
+
+                        <details class="rounded-lg border border-white/10 bg-panel/60">
+                          <summary class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs font-semibold text-ink">
+                            <span>Age rating tiles ({ratingIcons.length})</span>
+                            <svg class="chev h-3.5 w-3.5 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                              <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                          </summary>
+                          <div class="grid grid-cols-3 gap-2 border-t border-white/5 p-3 sm:grid-cols-4">
+                            {ratingIcons.map((r) => (
+                              <div class="flex flex-col items-center gap-1.5 rounded-lg bg-obsidian/60 px-2 py-2.5 text-center">
+                                <img src={iconUrl(r.icon)} alt="" width="26" height="26" loading="lazy" decoding="async" class="h-6 w-6" />
+                                <span class="text-[11px] text-muted">{r.label}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </details>
+                      </div>
+                    )}
+
+                    {group.name === 'Mood & Themes' && (
+                      <div class="mt-5 border-t border-white/5 pt-4">
+                        <p class="text-xs font-semibold uppercase tracking-widest text-muted">Tag taxonomy</p>
+                        <dl class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          {tagTaxonomy.map((t) => (
+                            <div class="flex items-center justify-between gap-3 rounded-lg bg-obsidian/60 px-3 py-2">
+                              <dt class="text-xs text-muted">
+                                <span class="font-mono text-[11px] text-slateblue">{t.name}</span>
+                                <span class="ml-2">{t.label}</span>
+                              </dt>
+                              <dd class="text-xs font-semibold text-ink">{t.count.toLocaleString('en-US')}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                        <p class="mt-3 text-xs leading-relaxed text-muted">
+                          Curated TMDb keywords intersected with tags already present on your items,
+                          so only tags with matching titles appear.
+                        </p>
+                      </div>
+                    )}
+
+                    {group.note && (
+                      <div class="mt-5 flex items-start gap-3 border-t border-white/5 pt-4">
+                        <img src={iconUrl('vault')} alt="" width="24" height="24" loading="lazy" decoding="async" class="h-6 w-6 shrink-0" />
+                        <p class="text-xs leading-relaxed text-muted">{group.note}</p>
+                      </div>
+                    )}
+                  </div>
+                </details>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture & API -->
+  <section id="architecture" class="scroll-mt-20 border-t border-white/5">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+      <div class="max-w-2xl">
+        <p class="text-xs font-semibold uppercase tracking-widest text-sage">Architecture &amp; API</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          A stock Jellyfin server, a plugin, and clients that talk to it.
+        </h2>
+        <p class="mt-4 text-muted">
+          There is no forked Jellyfin server. The plugin runs inside stock Jellyfin and exposes
+          <code class="rounded bg-white/5 px-1.5 py-0.5 font-mono text-xs text-slateblue">/Discover/*</code>
+          endpoints, scheduled tasks, SQLite-backed snapshot source lists and a TMDb client.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-4 md:grid-cols-3">
+        <article class="rounded-2xl border border-slateblue/25 bg-panel/70 p-5">
+          <h3 class="text-sm font-semibold uppercase tracking-widest text-slateblue">Plugin</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-muted">
+            C# plugin in <code class="font-mono text-xs text-ink/80">plugin/</code>. Provides the
+            Discover endpoints, five scheduled tasks, poster cache and source-list storage.
+          </p>
+        </article>
+        <article class="rounded-2xl border border-gold/25 bg-panel/70 p-5">
+          <h3 class="text-sm font-semibold uppercase tracking-widest text-gold">Web client</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-muted">
+            Patched <code class="font-mono text-xs text-ink/80">jellyfin-web</code> bundle rendering
+            the tile grid, pickers, shelves and rank badges. The Android phone app is a WebView over
+            this bundle, so it inherits it automatically.
+          </p>
+        </article>
+        <article class="rounded-2xl border border-sage/25 bg-panel/70 p-5">
+          <h3 class="text-sm font-semibold uppercase tracking-widest text-sage">Android TV</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-muted">
+            <a href={JELLYFINX_TV} rel="noopener noreferrer" class="text-sage underline decoration-sage/40 underline-offset-2 hover:text-ink">Jellyfinx TV</a>
+            — an independent native client that consumes the plugin's <code class="font-mono text-xs text-ink/80">/Discover/*</code>
+            endpoints when installed and works on stock servers without them.
+          </p>
+        </article>
+      </div>
+
+      <div class="mt-6 space-y-4">
+        <details class="rounded-2xl border border-white/10 bg-panel/60">
+          <summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-ink">
+            <span>All <code class="font-mono text-xs text-slateblue">/Discover/*</code> endpoints ({endpoints.length})</span>
+            <svg class="chev h-4 w-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <div class="overflow-x-auto border-t border-white/5">
+            <table class="w-full min-w-[640px] text-left text-sm">
+              <thead class="text-xs uppercase tracking-wider text-muted">
+                <tr class="border-b border-white/5">
+                  <th scope="col" class="px-5 py-3 font-semibold">Endpoint</th>
+                  <th scope="col" class="px-5 py-3 font-semibold">Purpose</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/5">
+                {endpoints.map((ep) => (
+                  <tr class="align-top">
+                    <td class="whitespace-nowrap px-5 py-3.5">
+                      <span class="mr-2 rounded bg-sage/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-sage">{ep.method}</span>
+                      <code class="font-mono text-xs text-ink">{ep.path}</code>
+                    </td>
+                    <td class="px-5 py-3.5 text-xs leading-relaxed text-muted">{ep.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="border-t border-white/5 px-5 py-3.5 text-xs leading-relaxed text-muted">
+            Ranked-list query parameters: <code class="font-mono text-[11px] text-ink/80">userId</code>,
+            <code class="font-mono text-[11px] text-ink/80">parentId</code>,
+            <code class="font-mono text-[11px] text-ink/80">fields</code> (comma-delimited),
+            <code class="font-mono text-[11px] text-ink/80">limit</code> (default 24),
+            <code class="font-mono text-[11px] text-ink/80">source</code> (default <code class="font-mono text-[11px] text-ink/80">tmdb</code>).
+          </p>
+        </details>
+
+        <details class="rounded-2xl border border-white/10 bg-panel/60">
+          <summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-ink">
+            <span>Scheduled tasks ({scheduledTasks.length})</span>
+            <svg class="chev h-4 w-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <div class="overflow-x-auto border-t border-white/5">
+            <table class="w-full min-w-[640px] text-left text-sm">
+              <thead class="text-xs uppercase tracking-wider text-muted">
+                <tr class="border-b border-white/5">
+                  <th scope="col" class="px-5 py-3 font-semibold">Task</th>
+                  <th scope="col" class="px-5 py-3 font-semibold">Triggers</th>
+                  <th scope="col" class="px-5 py-3 font-semibold">What it does</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/5">
+                {scheduledTasks.map((task) => (
+                  <tr class="align-top">
+                    <td class="px-5 py-3.5 text-xs font-semibold text-ink">{task.name}</td>
+                    <td class="whitespace-nowrap px-5 py-3.5 text-xs text-muted">{task.triggers}</td>
+                    <td class="px-5 py-3.5 text-xs leading-relaxed text-muted">{task.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Installation -->
+  <section id="install" class="scroll-mt-20 border-t border-white/5 bg-obsidian-2/40">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+      <div class="max-w-2xl">
+        <p class="text-xs font-semibold uppercase tracking-widest text-gold">Installation</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          One script for native Jellyfin and Docker.
+        </h2>
+        <p class="mt-4 text-muted">
+          The installer reads <code class="rounded bg-white/5 px-1.5 py-0.5 font-mono text-xs text-slateblue">compat.json</code>,
+          verifies checksums, backs up before changing anything, health-checks, and rolls back on
+          failure. Native installs need root; Docker needs root or the <code class="font-mono text-xs text-ink/80">docker</code> group.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-5 lg:grid-cols-2">
+        <div class="rounded-2xl border border-slateblue/25 bg-panel/70 p-5 sm:p-6">
+          <h3 class="text-sm font-semibold uppercase tracking-widest text-slateblue">Native Debian / Ubuntu</h3>
+          <pre class="mt-4 overflow-x-auto rounded-xl border border-white/10 bg-obsidian p-4 text-xs leading-relaxed text-ink/90"><code>curl -fsSL {INSTALLER_RAW} | sudo bash</code></pre>
+          <p class="mt-3 text-xs leading-relaxed text-muted">
+            Finds native and Docker Jellyfin servers on the machine, lets you pick, then asks for
+            confirmation. Hard-refresh the browser afterwards (Ctrl+Shift+R).
+          </p>
+        </div>
+        <div class="rounded-2xl border border-sage/25 bg-panel/70 p-5 sm:p-6">
+          <h3 class="text-sm font-semibold uppercase tracking-widest text-sage">Docker</h3>
+          <pre class="mt-4 overflow-x-auto rounded-xl border border-white/10 bg-obsidian p-4 text-xs leading-relaxed text-ink/90"><code>curl -fsSL {INSTALLER_RAW} | bash -s -- --docker jellyfin</code></pre>
+          <p class="mt-3 text-xs leading-relaxed text-muted">
+            Supports the official <code class="font-mono text-[11px] text-ink/80">jellyfin/jellyfin</code> and
+            <code class="font-mono text-[11px] text-ink/80"> lscr.io/linuxserver/jellyfin</code> images.
+            Read the script first if you prefer — never run a script you have not read.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-5 space-y-4">
+        <details class="rounded-2xl border border-white/10 bg-panel/60">
+          <summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-ink">
+            <span>Docker details</span>
+            <svg class="chev h-4 w-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <ul class="space-y-2.5 border-t border-white/5 px-5 py-4 text-sm leading-relaxed text-muted">
+            <li>• The plugin goes into the container's config volume (<code class="font-mono text-xs text-ink/80">/config</code>); the web bundle is copied into the running container's web directory.</li>
+            <li>• <strong class="text-ink">Recreating the container</strong> (new image, <code class="font-mono text-xs text-ink/80">docker compose up</code>, Watchtower) starts from the stock image and drops the web bundle. The plugin survives in the config volume; the next auto-update run restores the bundle once a tested release exists.</li>
+            <li>• A read-only web bind mount you set up yourself is left alone; only the plugin is updated.</li>
+            <li>• Options: <code class="font-mono text-xs text-ink/80">--docker NAME</code>, <code class="font-mono text-xs text-ink/80">--target docker:NAME</code>, <code class="font-mono text-xs text-ink/80">--host</code>, <code class="font-mono text-xs text-ink/80">--port</code>, <code class="font-mono text-xs text-ink/80">--plugin-only</code>, <code class="font-mono text-xs text-ink/80">--web-only</code>, <code class="font-mono text-xs text-ink/80">--dry-run</code>, <code class="font-mono text-xs text-ink/80">--status</code>, <code class="font-mono text-xs text-ink/80">--all</code>, <code class="font-mono text-xs text-ink/80">-y</code>, <code class="font-mono text-xs text-ink/80">--help</code>.</li>
+            <li>• Stopped containers are listed but skipped until started.</li>
+          </ul>
+        </details>
+
+        <details class="rounded-2xl border border-white/10 bg-panel/60">
+          <summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-ink">
+            <span>Auto-update — 3-hourly cron</span>
+            <svg class="chev h-4 w-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <div class="space-y-3 border-t border-white/5 px-5 py-4 text-sm leading-relaxed text-muted">
+            <p>Off by default. Enable it from a saved, inspected copy of the script — the stored copy is what runs:</p>
+            <pre class="overflow-x-auto rounded-xl border border-white/10 bg-obsidian p-4 text-xs leading-relaxed text-ink/90"><code>{`curl -fsSL -o install-browse-modes.sh ${INSTALLER_RAW}
+less install-browse-modes.sh
+sudo bash install-browse-modes.sh --enable-auto-update                    # native
+bash install-browse-modes.sh --enable-auto-update --docker jellyfin       # one container`}</code></pre>
+            <ul class="space-y-2">
+              <li>• One cron line per server, running every 3 hours (<code class="font-mono text-xs text-ink/80">&lt;minute&gt; */3 * * *</code>) with a random minute kept across re-runs.</li>
+              <li>• Stored under <code class="font-mono text-xs text-ink/80">/usr/local/lib/browse-modes/</code> (root) or <code class="font-mono text-xs text-ink/80">~/.local/lib/browse-modes/</code> (non-root Docker user).</li>
+              <li>• Never upgrades Jellyfin itself, never downgrades, and exits 0 when <code class="font-mono text-xs text-ink/80">compat.json</code> has no entry for your version.</li>
+              <li>• Logs to <code class="font-mono text-xs text-ink/80">/var/lib/browse-modes-updater/updater.log</code> and syslog.</li>
+              <li>• Manage it with <code class="font-mono text-xs text-ink/80">--status</code> and <code class="font-mono text-xs text-ink/80">--disable-auto-update</code> (<code class="font-mono text-xs text-ink/80">--all</code> removes every job).</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="rounded-2xl border border-white/10 bg-panel/60">
+          <summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-ink">
+            <span>TMDb API key setup</span>
+            <svg class="chev h-4 w-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <ol class="list-decimal space-y-2.5 border-t border-white/5 px-9 py-4 text-sm leading-relaxed text-muted">
+            <li>Create a free account at <a class="text-slateblue underline decoration-slateblue/40 underline-offset-2 hover:text-ink" href="https://www.themoviedb.org/" rel="noopener noreferrer">themoviedb.org</a> and request an API key at <a class="text-slateblue underline decoration-slateblue/40 underline-offset-2 hover:text-ink" href="https://www.themoviedb.org/settings/api" rel="noopener noreferrer">themoviedb.org/settings/api</a>.</li>
+            <li>In Jellyfin open <strong class="text-ink">Dashboard → Plugins → Browse Modes → Settings</strong> and paste the key.</li>
+            <li>Save and restart if prompted. Lists build on server startup and refresh every 4 hours.</li>
+          </ol>
+          <p class="border-t border-white/5 px-5 py-3.5 text-xs leading-relaxed text-muted">
+            Only <strong class="text-ink">Trending</strong>, <strong class="text-ink">Top Rated</strong> and the TMDb signal in
+            <code class="font-mono text-[11px] text-ink/80">/Discover/Similar/&#123;itemId&#125;</code> use the key.
+            Every other mode works without one.
+          </p>
+        </details>
+
+        <details class="rounded-2xl border border-white/10 bg-panel/60">
+          <summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-ink">
+            <span>Manual plugin repository install</span>
+            <svg class="chev h-4 w-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <div class="space-y-3 border-t border-white/5 px-5 py-4 text-sm leading-relaxed text-muted">
+            <ol class="list-decimal space-y-2 pl-4">
+              <li>In Jellyfin: <strong class="text-ink">Dashboard → Plugins → Repositories → +</strong> and add:</li>
+            </ol>
+            <pre class="overflow-x-auto rounded-xl border border-white/10 bg-obsidian p-4 text-xs leading-relaxed text-ink/90"><code>{MANIFEST_URL}</code></pre>
+            <p>Then <strong class="text-ink">Catalog → Browse Modes → Install</strong> and restart Jellyfin. For the web bundle, download the matching release zip from the <a class="text-slateblue underline decoration-slateblue/40 underline-offset-2 hover:text-ink" href={WEB_FORK + '/releases'} rel="noopener noreferrer">jellyfin-web fork releases</a>, unpack into a fresh directory (no <code class="font-mono text-xs text-ink/80">dist/</code> wrapper), and copy over your web root — <code class="font-mono text-xs text-ink/80">/usr/share/jellyfin/web</code> for native/linuxserver, <code class="font-mono text-xs text-ink/80">/jellyfin/jellyfin-web</code> for the official Docker image.</p>
+          </div>
+        </details>
+
+        <details class="rounded-2xl border border-white/10 bg-panel/60">
+          <summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-ink">
+            <span>Jellyfinx TV on Android TV</span>
+            <svg class="chev h-4 w-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <div class="space-y-3 border-t border-white/5 px-5 py-4 text-sm leading-relaxed text-muted">
+            <p>
+              Android TV uses <a class="text-sage underline decoration-sage/40 underline-offset-2 hover:text-ink" href={JELLYFINX_TV} rel="noopener noreferrer">Jellyfinx TV</a>,
+              an independent GPL-3.0 client. Download the latest APK from
+              <a class="text-slateblue underline decoration-slateblue/40 underline-offset-2 hover:text-ink" href={JELLYFINX_TV_RELEASES} rel="noopener noreferrer">jellyfinx-tv/builds releases</a>
+              (or the short link <code class="font-mono text-xs text-ink/80">avonwilliams.github.io/jellyfin-browse-modes/tv</code>), then install it on the TV or over ADB:
+            </p>
+            <pre class="overflow-x-auto rounded-xl border border-white/10 bg-obsidian p-4 text-xs leading-relaxed text-ink/90"><code>{`adb connect <TV-IP>:5555
+adb install -r jellyfinx-tv-<version>.apk`}</code></pre>
+            <p>With the plugin installed it natively integrates with the <code class="font-mono text-xs text-ink/80">/Discover/*</code> endpoints. Without the plugin it still works on stock Jellyfin servers.</p>
+          </div>
+        </details>
+      </div>
+
+      <p class="mt-5 text-xs text-muted/80">
+        Prefer to read before running? <a class="text-slateblue underline decoration-slateblue/40 underline-offset-2 hover:text-ink" href={INSTALLER_URL} rel="noopener noreferrer">View install-browse-modes.sh on GitHub ↗</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Compatibility -->
+  <section id="compatibility" class="scroll-mt-20 border-t border-white/5">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+      <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-slateblue">Compatibility</p>
+          <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+            Tested releases, listed in <code class="font-mono text-2xl text-gold sm:text-3xl">compat.json</code>.
+          </h2>
+          <p class="mt-4 text-sm leading-relaxed text-muted">
+            Releases are numbered <code class="font-mono text-xs text-ink/80">&lt;Jellyfin major&gt;.&lt;Jellyfin minor&gt;.&lt;patch&gt;</code>.
+            The installer and auto-updates only follow entries in <code class="font-mono text-xs text-ink/80">compat.json</code>.
+            If your Jellyfin version has no entry, the installer changes nothing and you stay on
+            stock Jellyfin. Entries are added only after a release is tested.
+          </p>
+          <p class="mt-4 text-xs leading-relaxed text-muted/80">
+            Older 12.0 and 12.1 have frozen plugin-only entries in the plugin catalog (no web
+            build and no installer entry).
+          </p>
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-white/10 bg-panel/70">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[420px] text-left text-sm">
+              <thead class="bg-white/[0.03] text-xs uppercase tracking-wider text-muted">
+                <tr>
+                  <th scope="col" class="px-5 py-3.5 font-semibold">Jellyfin</th>
+                  <th scope="col" class="px-5 py-3.5 font-semibold">Plugin</th>
+                  <th scope="col" class="px-5 py-3.5 font-semibold">Web bundle</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/5">
+                {
+                  Object.entries(compat).map(([jellyfin, rel]) => (
+                    <tr>
+                      <td class="px-5 py-4 font-semibold text-ink">{jellyfin}</td>
+                      <td class="px-5 py-4">
+                        <span class="rounded-md bg-slateblue/10 px-2 py-1 font-mono text-xs text-slateblue">{rel.plugin}</span>
+                      </td>
+                      <td class="px-5 py-4">
+                        <span class="rounded-md bg-gold/10 px-2 py-1 font-mono text-xs text-gold">{rel.web}</span>
+                      </td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/5 px-5 py-4 text-xs text-muted">
+            <span>Source: <a class="text-slateblue underline decoration-slateblue/40 underline-offset-2 hover:text-ink" href={`${GITHUB_REPO}/blob/main/compat.json`} rel="noopener noreferrer">compat.json</a></span>
+            <a class="font-semibold text-sage hover:text-ink" href="#tv">Android TV → Jellyfinx TV ↓</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Jellyfinx TV -->
+  <section id="tv" class="scroll-mt-20 border-t border-white/5 bg-obsidian-2/40">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+      <div class="rounded-3xl border border-sage/25 bg-gradient-to-br from-panel via-obsidian-2 to-obsidian p-6 sm:p-10">
+        <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+          <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-sage/30 bg-sage/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-sage">
+              Android TV / Google TV · Independent project
+            </p>
+            <h2 class="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">
+              Jellyfinx TV brings Browse Modes to the big screen.
+            </h2>
+            <p class="mt-4 text-sm leading-relaxed text-muted sm:text-base">
+              <a href={JELLYFINX_TV} rel="noopener noreferrer" class="font-semibold text-sage underline decoration-sage/40 underline-offset-2 hover:text-ink">Jellyfinx TV</a>
+              is an independent, GPL-3.0 Android TV client for Jellyfin — a separate project from
+              this repository and from the official Jellyfin apps. It replaced the old patched
+              <code class="font-mono text-xs text-ink/80">jellyfin-androidtv</code> APK.
+            </p>
+            <ul class="mt-6 space-y-3 text-sm leading-relaxed text-muted">
+              <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sage"></span><span><strong class="text-ink">With the Browse Modes plugin:</strong> natively integrates with the plugin's <code class="font-mono text-xs text-ink/80">/Discover/*</code> endpoints — the tile grid, ranked lists, pickers, people lists and More Like This recommendations.</span></li>
+              <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-slateblue"></span><span><strong class="text-ink">Without the plugin:</strong> still works on stock Jellyfin servers; ranked sections are hidden and libraries open as plain grids.</span></li>
+              <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold"></span><span>Signed release APKs are ARM-only (<code class="font-mono text-xs text-ink/80">armeabi-v7a</code>, <code class="font-mono text-xs text-ink/80">arm64-v8a</code>). The app checks its own release channel for updates.</span></li>
+            </ul>
+            <div class="mt-7 flex flex-wrap gap-3">
+              <a
+                href={JELLYFINX_TV_RELEASES}
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-xl bg-sage px-5 py-3 text-sm font-bold text-obsidian transition-transform hover:-translate-y-0.5"
+              >
+                Download Jellyfinx TV <span aria-hidden="true">↗</span>
+              </a>
+              <a
+                href={JELLYFINX_TV}
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-panel px-5 py-3 text-sm font-semibold text-ink transition-colors hover:border-sage/50 hover:text-sage"
+              >
+                Project home ↗
+              </a>
+            </div>
+            <p class="mt-4 text-xs text-muted/80">
+              Short link: <code class="font-mono text-[11px] text-ink/80">avonwilliams.github.io/jellyfin-browse-modes/tv</code>
+              redirects to the latest release.
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-white/10 bg-obsidian/70 p-5">
+            <h3 class="text-xs font-semibold uppercase tracking-widest text-slateblue">Quick install over ADB</h3>
+            <pre class="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-panel p-4 text-xs leading-relaxed text-ink/90"><code>{`adb connect <TV-IP>:5555
+adb install -r jellyfinx-tv-<version>.apk`}</code></pre>
+            <p class="mt-3 text-xs leading-relaxed text-muted">
+              On the TV: enable <strong class="text-ink">Network debugging</strong> under Settings →
+              Device Preferences → About (tap Build 7×) → Developer options, then accept the
+              debugging prompt on first connect. If Play Protect blocks the install, follow the
+              Jellyfinx TV install notes.
+            </p>
+            <div class="mt-4 flex items-center gap-2 border-t border-white/5 pt-4 text-xs text-muted">
+              <img src={iconUrl('trending')} alt="" width="20" height="20" loading="lazy" decoding="async" class="h-5 w-5" />
+              <span>Plugin installed → full Browse Modes integration</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="scroll-mt-20 border-t border-white/5">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+      <div class="max-w-2xl">
+        <p class="text-xs font-semibold uppercase tracking-widest text-gold">FAQ &amp; troubleshooting</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          Common questions, straight answers.
+        </h2>
+      </div>
+
+      <div class="mt-8 grid gap-3 lg:grid-cols-2">
+        {
+          faqItems.map((item) => (
+            <details class="h-fit rounded-2xl border border-white/10 bg-panel/60">
+              <summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-ink">
+                <span>{item.q}</span>
+                <svg class="chev h-4 w-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </summary>
+              <div class="border-t border-white/5 px-5 py-4 text-sm leading-relaxed text-muted">
+                <p>{item.body}</p>
+                {item.code && (
+                  <pre class="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-obsidian p-3.5 text-xs leading-relaxed text-ink/90"><code>{item.code}</code></pre>
+                )}
+              </div>
+            </details>
+          ))
+        }
+      </div>
+
+      <p class="mt-6 text-sm text-muted">
+        Need more detail? Read the <a class="text-slateblue underline decoration-slateblue/40 underline-offset-2 hover:text-ink" href={href('/docs/')}>documentation &amp; reference</a>
+        or the <a class="text-slateblue underline decoration-slateblue/40 underline-offset-2 hover:text-ink" href={`${GITHUB_REPO}/blob/main/docs/USER-GUIDE.md`} rel="noopener noreferrer">full user guide ↗</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

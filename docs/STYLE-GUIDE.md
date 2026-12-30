@@ -1,8 +1,15 @@
 # Browse Modes — Style Guide
 
-Visual rules for the tile grid. Applies to the web client and the Android TV app unless a rule
-says otherwise. This is the canonical home for styling rules; the restructure brief (section 7)
-points at the same language.
+Visual rules for the tile grid. Applies to the web client and the current Android TV client,
+**Jellyfinx TV** ([jellyfinx-tv/builds](https://github.com/jellyfinx-tv/builds), an independent
+GPL-3.0 app), unless a rule says otherwise. This is the canonical home for styling rules; the
+restructure brief (section 7) points at the same language.
+
+> **Historical note.** The original Android TV implementation was a patched fork of
+> `jellyfin-androidtv` v0.19.9. That fork and `patches/jellyfin-androidtv-browse-modes.patch` are
+> superseded by Jellyfinx TV; references to the old app below describe that historical client.
+> The current web and Jellyfinx TV icon sets use the coloured SVG icons in
+> `assets/icons/browse-modes/` (67 files).
 
 ## Tile legibility
 
@@ -136,5 +143,12 @@ implies provider endorsement.
 
 ## Android TV
 
-- Keep the TV's current visual styling for now; do not force-align it to the web tiles.
+The current Android TV client is **Jellyfinx TV** (`https://github.com/jellyfinx-tv/builds`), an
+independent GPL-3.0 app that integrates with the plugin's `/Discover/*` endpoints when installed
+and works on stock Jellyfin servers without it. It replaced the old patched
+`jellyfin-androidtv` v0.19.9 fork and `patches/jellyfin-androidtv-browse-modes.patch` (historical,
+superseded).
+
+- Jellyfinx TV has its own Compose/Leanback presentation; keep its current visual styling unless
+  a rule explicitly covers it.
 - Behaviour parity (primary/meta, source bar, missing tiles) is separate from visual alignment.
