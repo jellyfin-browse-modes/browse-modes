@@ -2,9 +2,9 @@
     "schema": 1,
     "releases": {
         "12.4": {
-            "plugin": "12.4.3",
-            "web": "12.4.3",
-            "webSha256": "c1a56f8a2187e1a5f814d723724d8698c6a4ac5050a1503f1911c6d340e84f36"
+            "plugin": "12.4.4",
+            "web": "12.4.4",
+            "webSha256": "5da75ff4a7da81b3868de7fc825a6e86b096b448ec76f4aff681ad1ece5187a0"
         }
     }
 }

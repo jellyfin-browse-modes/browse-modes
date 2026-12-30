@@ -13,8 +13,8 @@
                 "changelog": "Keep Rotten Tomatoes Shows on Trending only; improve snapshot library matching with OriginalTitle indexing and exact-year subtitle-prefix fallback.",
                 "targetAbi": "12.4.0.0",
                 "sourceUrl": "https://github.com/jellyfin-browse-modes/browse-modes/releases/download/v12.4.4/browse-modes_12.4.4_12.4.0.zip",
-                "checksum": "PENDING-CI",
-                "timestamp": "PENDING-CI"
+                "checksum": "722504e771dbfa09e79cd01e0fe6cc98",
+                "timestamp": "2026-12-30T12:15:41Z"
             },
             {
                 "version": "12.4.3",
