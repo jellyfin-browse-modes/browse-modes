@@ -24,9 +24,6 @@ namespace Jellyfin.Plugin.BrowseModes;
 /// </remarks>
 public sealed class SnapshotListFetcher
 {
-    private const string RottenTomatoesShowsAudienceTopRatedUrl =
-        "https://www.rottentomatoes.com/browse/tv_series_browse/sort:audience_highest";
-
     private const string BrowserUserAgent =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 
@@ -40,7 +37,6 @@ public sealed class SnapshotListFetcher
             [("letterboxd", "toprated")] = "https://raw.githubusercontent.com/L-Dot/Letterboxd-list-scraper/master/example_output/json/lb_top250.json",
             [("rottentomatoes", "toprated")] = "https://raw.githubusercontent.com/minakdr/Rotten-Tomatoes-Certified-Fresh-Movies-Dataset-September-2024-Edition-/main/MoviesRatingRottenTomato.csv",
             [("rottentomatoes-shows", "trending")] = "https://www.rottentomatoes.com/browse/tv_series_browse/sort:popular",
-            [("rottentomatoes-shows", "toprated")] = "https://www.rottentomatoes.com/browse/tv_series_browse/sort:critic_highest",
             // Trakt's lists live behind its API (a client_id header this fetcher does not send), so
             // these URLs are placeholders until a public snapshot mirror or a keyed fetch path
             // exists. ParseTrakt handles Trakt's JSON list shape regardless of the final URL.
@@ -302,12 +298,6 @@ public sealed class SnapshotListFetcher
         if (!DefaultUrls.TryGetValue((source.Key, source.Kind), out var url))
         {
             return Array.Empty<string>();
-        }
-
-        if (source.Key.Equals("rottentomatoes-shows", StringComparison.OrdinalIgnoreCase)
-            && source.Kind.Equals("toprated", StringComparison.OrdinalIgnoreCase))
-        {
-            return new[] { url, RottenTomatoesShowsAudienceTopRatedUrl };
         }
 
         return new[] { url };

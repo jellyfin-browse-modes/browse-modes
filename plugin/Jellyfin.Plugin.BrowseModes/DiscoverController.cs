@@ -618,17 +618,29 @@ public class DiscoverController : ControllerBase
 
         var items = _libraryManager.GetItemList(query);
 
-        // Group library items by normalized name so each stored title can be looked up once.
+        // Group library items by normalized name (and original title, for non-English entries like
+        // IMDb's "Gisaengchung" / "Desu Nôto") so each stored title can be looked up once.
         var byName = new Dictionary<string, List<BaseItem>>(StringComparer.Ordinal);
         foreach (var item in items)
         {
-            var key = NormalizeTitle(item.Name);
-            if (!byName.TryGetValue(key, out var list))
+            foreach (var rawName in new[] { item.Name, item.OriginalTitle })
             {
-                byName[key] = list = new List<BaseItem>();
-            }
+                var key = NormalizeTitle(rawName);
+                if (string.IsNullOrEmpty(key))
+                {
+                    continue;
+                }
 
-            list.Add(item);
+                if (!byName.TryGetValue(key, out var list))
+                {
+                    byName[key] = list = new List<BaseItem>();
+                }
+
+                if (!list.Contains(item))
+                {
+                    list.Add(item);
+                }
+            }
         }
 
         var used = new HashSet<Guid>();
@@ -637,21 +649,26 @@ public class DiscoverController : ControllerBase
 
         foreach (var title in titles)
         {
-            if (!byName.TryGetValue(NormalizeTitle(title.Title), out var candidates))
-            {
-                continue;
-            }
-
             BaseItem? best = null;
-            if (title.Year is not null)
+            if (byName.TryGetValue(NormalizeTitle(title.Title), out var candidates))
             {
-                best = candidates.FirstOrDefault(c => !used.Contains(c.Id) && c.ProductionYear == title.Year)
-                    ?? candidates.FirstOrDefault(c => !used.Contains(c.Id)
-                        && c.ProductionYear is not null
-                        && Math.Abs(c.ProductionYear.Value - title.Year.Value) <= 1);
-            }
+                if (title.Year is not null)
+                {
+                    best = candidates.FirstOrDefault(c => !used.Contains(c.Id) && c.ProductionYear == title.Year)
+                        ?? candidates.FirstOrDefault(c => !used.Contains(c.Id)
+                            && c.ProductionYear is not null
+                            && Math.Abs(c.ProductionYear.Value - title.Year.Value) <= 1);
+                }
 
-            best ??= candidates.FirstOrDefault(c => !used.Contains(c.Id));
+                best ??= candidates.FirstOrDefault(c => !used.Contains(c.Id));
+            }
+            else if (title.Year is not null)
+            {
+                // Subtitle-prefix fallback for exact-year matches (e.g. RT's
+                // "Harry Potter and the Philosopher's Stone" (2026) vs library "Harry Potter" (2026),
+                // or "Arcane: League of Legends" (2021) vs "Arcane" (2021)).
+                best = FindSubtitlePrefixMatch(items, used, title.Title, title.Year.Value);
+            }
 
             if (best is null)
             {
@@ -721,6 +738,59 @@ public class DiscoverController : ControllerBase
         }
 
         return missing;
+    }
+
+    /// <summary>
+    /// Matches a snapshot title against an unused library item of the exact same production year
+    /// when one title is the other's base title followed by a subtitle separator (e.g. "Harry Potter"
+    /// vs "Harry Potter and the Philosopher's Stone", or "Arcane" vs "Arcane: League of Legends").
+    /// </summary>
+    private static BaseItem? FindSubtitlePrefixMatch(
+        IReadOnlyList<BaseItem> items,
+        HashSet<Guid> used,
+        string? snapshotTitle,
+        int year)
+    {
+        if (string.IsNullOrWhiteSpace(snapshotTitle))
+        {
+            return null;
+        }
+
+        var target = snapshotTitle.Trim();
+        foreach (var item in items)
+        {
+            if (used.Contains(item.Id) || item.ProductionYear != year || string.IsNullOrWhiteSpace(item.Name))
+            {
+                continue;
+            }
+
+            var candidate = item.Name.Trim();
+            if (IsSubtitleExtension(target, candidate) || IsSubtitleExtension(candidate, target))
+            {
+                return item;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool IsSubtitleExtension(string longer, string shorter)
+    {
+        if (shorter.Length < 5 || longer.Length <= shorter.Length)
+        {
+            return false;
+        }
+
+        if (!longer.StartsWith(shorter, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var rest = longer.Substring(shorter.Length);
+        return rest.StartsWith(": ", StringComparison.Ordinal)
+            || rest.StartsWith(" - ", StringComparison.Ordinal)
+            || rest.StartsWith(" — ", StringComparison.Ordinal)
+            || rest.StartsWith(" and ", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

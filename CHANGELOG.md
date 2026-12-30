@@ -3,6 +3,16 @@
 Versions cover the project as a whole — plugin, web client and Android TV client are released
 together under one number, even when only one of them changed. Each entry says which parts moved.
 
+## 12.4.4 — Snapshot title matching & RT Shows Trending-only
+
+**Plugin** and **web client**.
+
+- **Plugin**: removed `rottentomatoes-shows:toprated` (keeping RT Shows on Trending only);
+  improved snapshot matching against local libraries by indexing `OriginalTitle` alongside `Name`
+  and adding an exact-year subtitle-prefix fallback (e.g. matching `"Harry Potter"` (2026) with
+  RT's `"Harry Potter and the Philosopher's Stone"` (2026)).
+- **Web client**: removed `rottentomatoes-shows` from Shows Top Rated (kept on Trending).
+
 ## 12.4.3 — IMDb & Rotten Tomatoes TV Shows sources
 
 **Plugin** and **web client**.

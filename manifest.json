@@ -9,6 +9,14 @@
         "imageUrl": "",
         "versions": [
             {
+                "version": "12.4.4",
+                "changelog": "Keep Rotten Tomatoes Shows on Trending only; improve snapshot library matching with OriginalTitle indexing and exact-year subtitle-prefix fallback.",
+                "targetAbi": "12.4.0.0",
+                "sourceUrl": "https://github.com/jellyfin-browse-modes/browse-modes/releases/download/v12.4.4/browse-modes_12.4.4_12.4.0.zip",
+                "checksum": "PENDING-CI",
+                "timestamp": "PENDING-CI"
+            },
+            {
                 "version": "12.4.3",
                 "changelog": "Add IMDb Popular/Top 250 Shows and Rotten Tomatoes Popular/Top Shows sources; filter /Discover/SourceLists by enabled sources and expose MediaKind.",
                 "targetAbi": "12.4.0.0",

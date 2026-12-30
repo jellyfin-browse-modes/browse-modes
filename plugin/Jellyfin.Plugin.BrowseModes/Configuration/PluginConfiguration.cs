@@ -129,7 +129,6 @@ public class PluginConfiguration : BasePluginConfiguration
         new SourceListConfig { Key = "letterboxd", Kind = "toprated" },
         new SourceListConfig { Key = "rottentomatoes", Kind = "toprated" },
         new SourceListConfig { Key = "rottentomatoes-shows", Kind = "trending" },
-        new SourceListConfig { Key = "rottentomatoes-shows", Kind = "toprated" },
         new SourceListConfig { Key = "trakt", Kind = "trending" },
         new SourceListConfig { Key = "trakt", Kind = "toprated" }
     };
