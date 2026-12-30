@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -436,7 +437,7 @@ public sealed class SnapshotListFetcher
         return (Array.Empty<SourceListItem>(), Array.Empty<(int Index, string TtId)>());
     }
 
-    private static (IReadOnlyList<SourceListItem> Items, IReadOnlyList<(int Index, string TtId)> ImdbIds) ParseImdb(string json, bool isSeries)
+    internal static (IReadOnlyList<SourceListItem> Items, IReadOnlyList<(int Index, string TtId)> ImdbIds) ParseImdb(string json, bool isSeries)
     {
         using var document = JsonDocument.Parse(json);
         var items = new List<SourceListItem>();
@@ -472,7 +473,8 @@ public sealed class SnapshotListFetcher
             items.Add(new SourceListItem
             {
                 Rank = rank,
-                Title = title.Trim(),
+                // The IMDb feed HTML-encodes titles; matching against the library needs the real characters.
+                Title = WebUtility.HtmlDecode(title).Trim(),
                 Year = null,
                 PosterUrl = string.IsNullOrWhiteSpace(posterUrl) ? null : posterUrl,
                 IsSeries = isSeries

@@ -43,6 +43,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Jellyfin.Plugin.BrowseModes.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Include="Configuration\config.html" />
     <EmbeddedResource Include="Configuration\sourceLists.html" />
   </ItemGroup>
